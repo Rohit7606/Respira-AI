@@ -2,12 +2,15 @@
 import json
 import urllib.request
 import sys
+import os
+from dotenv import load_dotenv
 
 # Force UTF-8
 sys.stdout.reconfigure(encoding='utf-8')
 
 # Using the new key provided by user
-api_key = "AIzaSyDlxQFjzMul-xbVrq7rWodLQ5-czPOlbF8"
+load_dotenv(".env", override=True)
+api_key = os.environ.get("GEMINI_API_KEY")
 
 # Try 2.5 and 2.0-001
 models = ["gemini-2.5-flash", "gemini-2.0-flash-001"]

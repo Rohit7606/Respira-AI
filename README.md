@@ -150,7 +150,7 @@ cd Respira-AI
 
 ### 2. Start the Backend Server
 ```bash
-cd backend
+cd apps/api
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
@@ -166,9 +166,8 @@ The application will be available at `http://localhost:3000`
 
 ### 4. Run the ML Training Pipeline (Optional)
 ```bash
-cd ml-pipeline
-python train_model.py  # Generates synthetic data & retrains XGBoost
-python evaluate_model.py  # Outputs performance metrics
+cd apps/api/ml
+python train.py  # Generates synthetic data, trains XGBoost & evaluates performance
 ```
 
 ---
