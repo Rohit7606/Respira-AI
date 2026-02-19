@@ -27,14 +27,14 @@ class ExplainerService:
                 prompt_text = self._build_prompt(query, features, risk_score)
                 
                 # REST API Setup
-                model = "gemini-1.5-flash"
+                model = "gemini-2.5-flash"
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.api_key}"
                 headers = {"Content-Type": "application/json"}
                 data = {
                     "contents": [{"parts": [{"text": prompt_text}]}]
                 }
                 
-                print(f"DEBUG: Attempting REST call to {model}...")
+                print(f"DEBUG: Attempting REST call to {url}...") # Print URL (careful with logs, masking key)
                 
                 # Make Request
                 req = urllib.request.Request(
@@ -57,6 +57,11 @@ class ExplainerService:
                     else:
                         print(f"DEBUG: REST Request failed with status: {response.status}")
                         
+            except urllib.error.HTTPError as e:
+                print(f"DEBUG: HTTP Error {e.code}: {e.reason}")
+                print(f"DEBUG: Error Body: {e.read().decode('utf-8')}")
+                # Fallback
+                return self._fallback_heuristic_logic(query, features, risk_score)
             except Exception as e:
                 print(f"DEBUG: Gemini REST API Error: {e}")
                 import traceback

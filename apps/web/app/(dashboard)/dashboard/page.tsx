@@ -48,15 +48,10 @@ function DashboardContent() {
     const { data: historyData, refetch: refetchHistory } = useHistoryGet()
     const { data: statsData, refetch: refetchStats } = useStatsGet()
 
-    // Filter history based on search
-    const filteredHistory = historyData?.data?.filter(record => {
-        if (!searchTerm) return true
-        const nameMatch = record.patient_name?.toLowerCase().includes(searchTerm)
-        const idMatch = record.id.toLowerCase().includes(searchTerm)
-        return nameMatch || idMatch
-    }) || []
+    const [isMounted, setIsMounted] = useState(false)
 
     useEffect(() => {
+        setIsMounted(true)
         refetchHistory()
         refetchStats()
     }, [refetchHistory, refetchStats])
@@ -80,6 +75,14 @@ function DashboardContent() {
             refetchStats()
         }, 500)
     }
+
+    // Filter history based on search
+    const filteredHistory = isMounted ? (historyData?.data?.filter(record => {
+        if (!searchTerm) return true
+        const nameMatch = record.patient_name?.toLowerCase().includes(searchTerm)
+        const idMatch = record.id.toLowerCase().includes(searchTerm)
+        return nameMatch || idMatch
+    }) || []) : []
 
     return (
         <div className="flex flex-col min-h-screen gap-6 p-6 relative bg-background/50">

@@ -6,20 +6,24 @@
 
 :root {
   /* Medical Future Palette - Vibrant & Trustworthy */
-  
+
   /* Base Colors: Clean White / Slate */
-  --background: oklch(0.985 0.01 200); /* Very subtle cool tint */
-  --foreground: oklch(0.145 0.02 200); /* Deep Slate */
+  --background: oklch(0.985 0.01 200);
+  /* Very subtle cool tint */
+  --foreground: oklch(0.145 0.02 200);
+  /* Deep Slate */
 
   /* Surface Colors: Glass & Depth */
-  --card: oklch(1 0 0 / 0.7); /* Translucent White */
+  --card: oklch(1 0 0 / 0.7);
+  /* Translucent White */
   --card-foreground: oklch(0.145 0.02 200);
-  
+
   --popover: oklch(1 0 0 / 0.9);
   --popover-foreground: oklch(0.145 0.02 200);
 
   /* Primary Brand: "Respira Teal" - Vibrant & Active */
-  --primary: oklch(0.55 0.15 180); /* Bright Teal */
+  --primary: oklch(0.55 0.15 180);
+  /* Bright Teal */
   --primary-foreground: oklch(0.985 0 0);
 
   /* Secondary: Soft Slate */
@@ -31,11 +35,13 @@
   --muted-foreground: oklch(0.55 0.02 200);
 
   /* Accents */
-  --accent: oklch(0.95 0.03 180); /* Soft Teal Tint */
+  --accent: oklch(0.95 0.03 180);
+  /* Soft Teal Tint */
   --accent-foreground: oklch(0.205 0 0);
 
   /* Critical/Destructive: "Alert Red" */
-  --destructive: oklch(0.6 0.25 25); /* Vibrant Red */
+  --destructive: oklch(0.6 0.25 25);
+  /* Vibrant Red */
   --destructive-foreground: oklch(0.985 0 0);
 
   /* Borders & Inputs */
@@ -43,14 +49,20 @@
   --input: oklch(0.92 0.02 200);
   --ring: oklch(0.55 0.15 180 / 0.5);
 
-  --radius: 1rem; /* Highly Rounded Modern Look */
-  
+  --radius: 1rem;
+  /* Highly Rounded Modern Look */
+
   /* Chart Colors */
-  --chart-1: oklch(0.6 0.15 180); /* Teal */
-  --chart-2: oklch(0.65 0.18 150); /* Emerald */
-  --chart-3: oklch(0.55 0.12 240); /* Blue */
-  --chart-4: oklch(0.7 0.15 90);  /* Amber */
-  --chart-5: oklch(0.6 0.2 25);   /* Red */
+  --chart-1: oklch(0.6 0.15 180);
+  /* Teal */
+  --chart-2: oklch(0.65 0.18 150);
+  /* Emerald */
+  --chart-3: oklch(0.55 0.12 240);
+  /* Blue */
+  --chart-4: oklch(0.7 0.15 90);
+  /* Amber */
+  --chart-5: oklch(0.6 0.2 25);
+  /* Red */
 
   --sidebar: oklch(0.985 0.01 200);
   --sidebar-foreground: oklch(0.145 0.02 200);
@@ -64,7 +76,8 @@
 
 .dark {
   /* Medical Dark Mode - Deep Ocean/Space */
-  --background: oklch(0.12 0.03 200); /* Deep Blue-Black */
+  --background: oklch(0.12 0.03 200);
+  /* Deep Blue-Black */
   --foreground: oklch(0.98 0 0);
 
   --card: oklch(0.15 0.03 200 / 0.6);
@@ -73,7 +86,8 @@
   --popover: oklch(0.15 0.03 200 / 0.9);
   --popover-foreground: oklch(0.98 0 0);
 
-  --primary: oklch(0.6 0.15 180); /* Luminous Teal */
+  --primary: oklch(0.6 0.15 180);
+  /* Luminous Teal */
   --primary-foreground: oklch(0.1 0 0);
 
   --secondary: oklch(0.2 0.04 200);
@@ -172,22 +186,27 @@ body {
     width: 6px;
     height: 6px;
   }
+
   ::-webkit-scrollbar-track {
     background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
     @apply bg-teal-200/50 rounded-full hover:bg-teal-300 transition-colors;
   }
+
   .dark ::-webkit-scrollbar-thumb {
     @apply bg-teal-800/30 hover:bg-teal-700/50;
   }
 }
 
 @layer utilities {
+
   /* Glassmorphism Utilities */
   .glass {
     @apply bg-white/70 backdrop-blur-lg border border-white/20 shadow-lg;
   }
+
   .dark .glass {
     @apply bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-xl;
   }
@@ -195,6 +214,7 @@ body {
   .glass-strong {
     @apply bg-white/90 backdrop-blur-xl border border-white/30 shadow-xl;
   }
+
   .dark .glass-strong {
     @apply bg-slate-900/80 backdrop-blur-xl border border-white/20 shadow-2xl;
   }
@@ -208,7 +228,7 @@ body {
       radial-gradient(at 100% 100%, hsla(180, 50%, 90%, 1) 0px, transparent 50%),
       radial-gradient(at 0% 100%, hsla(160, 60%, 85%, 1) 0px, transparent 50%);
   }
-  
+
   .mesh-gradient-dark {
     background-color: hsla(220, 20%, 10%, 1);
     background-image:
