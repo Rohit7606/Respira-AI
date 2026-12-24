@@ -1,222 +1,166 @@
-# Respira-AI: Intelligent Respiratory Clinical Decision Support 🫁
+[![Respira AI respiratory decision support research prototype with layered teal paper lungs](docs/assets/respira-ai.png)](docs/assets/respira-ai.png)
 
-<img width="1920" height="1440" alt="Image" src="https://github.com/user-attachments/assets/ca366449-c6d0-4337-b0df-74193ccc42ce" />
+# Respira-AI
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.1.1-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-ML-red?style=for-the-badge)](https://xgboost.readthedocs.io/)
-[![Vercel](https://img.shields.io/badge/Vercel-Deployed-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+Respira-AI brings respiratory measurements, a model score and a history of earlier assessments into one workspace. Researchers can follow a simulated case from intake through scoring, compare visits and inspect measurements that stand out from a synthetic reference population.
 
-> **⚠️ Medical Disclaimer:** Respira-AI is a research prototype designed for educational and clinical research purposes only. It is NOT a substitute for professional medical advice, diagnosis, or treatment. Always seek the guidance of qualified healthcare providers for medical decisions.
+**Research prototype. Use synthetic data only. The score has no clinical validation and must never guide diagnosis, triage or treatment.**
 
----
+[![Next.js](docs/assets/next.svg)](docs/assets/next.svg) [![TypeScript](docs/assets/ts.svg)](docs/assets/ts.svg) [![FastAPI](docs/assets/api.svg)](docs/assets/api.svg) [![XGBoost](docs/assets/xgb.svg)](docs/assets/xgb.svg) [![Supabase](docs/assets/db.svg)](docs/assets/db.svg)
 
-## Problem Statement
+[Walkthrough](#walkthrough) · [Gallery](#gallery) · [Model](#model) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Setup](#setup) · [Testing](#testing)
 
-- **Diagnostic Latency:** Traditional respiratory assessment relies on manual interpretation of spirometry data, leading to delays in critical decision-making, especially in resource-constrained settings.
+## Respiratory Assessment
 
-- **Clinical Subjectivity:** Rule-based diagnostic systems use rigid thresholds (e.g., "if FEV1 < 80%") that fail to account for patient-specific demographics like age, gender, and height—the gold standard in pulmonary medicine.
+The seeded intake example shows respiratory measurements alongside recent activity. Its high-risk counter illustrates sample data. The current dashboard counts assessments at or above the model cutoff.
 
-- **Limited Access to Expertise:** Rural clinics and developing regions lack access to pulmonologists who can contextualize complex physiological data, creating health inequalities.
+[![Respira-AI intake form beside the recent activity list and score trend for synthetic cases](docs/assets/assessment.png)](docs/assets/assessment.png)
 
-- There is a critical need for a **Clinical Decision Support System (CDSS)** that mirrors expert clinical reasoning by normalizing raw spirometry measurements against patient demographics to deliver "implicit trust" risk assessments.
+## Why combine these views?
 
----
+A single reading tells only part of the story. Forced expiratory volume in one second (FEV1), peak expiratory flow (PEF) and oxygen saturation use different units. A change in one measure can be hard to interpret without knowing what else changed between visits.
 
-## Project Objective
+Respira-AI lets researchers ask three separate questions. How does a trained classifier score these inputs? Does the combination look unusual against a simulated reference? How does this visit compare with earlier ones under the same alias? The interface keeps those answers separate so a change in score or an outlier flag can be investigated on its own terms.
 
-**Respira-AI** is an advanced Clinical Decision Support System engineered to assist medical professionals in diagnosing respiratory conditions with probabilistic confidence scoring.
+### From measurements to a score
 
-The platform aims to:
-- **Hybrid Clinical Engine:** Move beyond simple rule-based logic to a machine learning model that understands physiological context through advanced feature engineering.
-- **Percent Predicted Normalization:** Automatically calculate "Percent Predicted" values for lung volumes (FEV1, FVC, PEF) based on patient demographics—mirroring standard medical practice.
-- **Probabilistic Risk Scoring:** Provide granular uncertainty estimation (0-100% risk) rather than binary healthy/unhealthy classifications.
-- **Real-Time Visualization:** Interactive charts showing risk trends, confidence intervals, and feature importance for clinical transparency.
+The API encodes each assessment and calculates reference ratios. XGBoost returns a score that the dashboard compares with the saved cutoff.
 
----
+[![Illustrated path from respiratory inputs through feature preparation and XGBoost to the research dashboard with a 0.42 cutoff](docs/assets/overview.png)](docs/assets/overview.png)
 
-## Sustainable Development Goals (SDGs)
+## Walkthrough
 
-This project aligns with the following United Nations Sustainable Development Goals:
+Follow Ashwin from intake to the glossary, then review Arjun’s two seeded visits and six outlier cards. The intake and history illustrations preserve the project’s seeded examples. The local API scores the new captures using seeded aliases and synthetic inputs.
 
-### SDG 3: Good Health and Well-being
-- **Target 3.8:** Supports universal health coverage by democratizing access to expert-level respiratory diagnostics through AI-assisted clinical decision-making, reducing dependency on specialist availability.
+[![Workflow showing intake, scoring, glossary, repeated assessments and outlier review](docs/assets/journey.gif)](docs/assets/journey.gif)
 
-### SDG 10: Reduced Inequalities
-- **Target 10.2:** Empowers healthcare providers in underserved regions (rural clinics, developing nations) with the same diagnostic intelligence available in urban tertiary care centers, bridging the healthcare knowledge gap.
+[Browse the static gallery](#gallery) · [Open the score view](docs/assets/score.png)
 
----
+## Gallery
 
-## Proposed Solution
+<details>
+<summary><strong>Model Score &amp; Environmental Context</strong></summary>
 
-Respira-AI uses a **"Hybrid Clinical Engine" Architecture**. Unlike traditional CDSS that rely on hardcoded thresholds, our system employs machine learning trained on physiologically normalized features to deliver context-aware risk assessments.
+### Read the score alongside weather availability
 
-### Architecture & Workflow:
+The gauge shows how the score compares with the saved cutoff. When weather is unavailable, the panel explains the fixed pollution scenario.
 
-<img width="2752" height="1536" alt="Image" src="https://github.com/user-attachments/assets/3009e4dc-a089-4215-8682-4d761a2171be" />
+[![Model score of 0.4% beside recent activity, with a 42% cutoff and weather unavailable notice](docs/assets/score.png)](docs/assets/score.png)
 
-*High-level system architecture showing the data flow from clinical input to probabilistic risk assessment*
+</details>
 
-1. **Clinical Data Entry:** Healthcare provider inputs patient demographics (Age, Gender, Height) and spirometry measurements (FEV1, FVC, PEF, FEV1/FVC ratio, SpO2).
-2. **Feature Engineering Layer:** The backend automatically calculates "Percent Predicted" values by normalizing lung volumes against reference equations (e.g., NHANES III, GLI-2012 standards).
-3. **ML Inference Engine:** XGBoost classifier processes engineered features to generate probabilistic risk scores using `predict_proba()` for granular confidence levels.
-4. **Clinical Intelligence Report:**
-   * **Risk Score:** 0-100% probability of respiratory pathology.
-   * **Confidence Interval:** Model uncertainty visualization.
-   * **Feature Importance:** Which clinical markers drove the assessment (e.g., "SpO2 deviation from normal" vs "Age-adjusted FEV1").
-5. **Actionable Insights:** Color-coded risk levels (Green/Yellow/Red) with decision support recommendations for next steps (e.g., "Consider pulmonology referral").
+<details>
+<summary><strong>Patient History &amp; Trends</strong></summary>
 
----
+### Compare visits for one alias
 
-## 🛠️ Technologies Used
+Arjun’s two seeded visits illustrate how the chart tracks a score over time. The improvement label describes a lower model score and gives no evidence of clinical benefit.
 
-### **Frontend Stack**
-- **Framework:** Next.js 16.1.1 (App Router with Server Components)
-- **Language:** TypeScript 5.0+
-- **UI Library:** shadcn/ui (Radix UI Primitives)
-- **Styling:** TailwindCSS v4 (Zero-Runtime CSS)
-- **State Management:** TanStack Query (Server State) + Nuqs (URL State Synchronization)
-- **Data Visualization:** Recharts (Interactive Risk & Trend Charts)
-- **Deployment:** Vercel (Edge Network, ISR)
+[![Arjun selected in the seeded history list with two visits, average FEV1 and a descending score chart](docs/assets/history.png)](docs/assets/history.png)
 
-### **Backend Stack**
-- **Framework:** FastAPI (Python 3.11+)
-- **Machine Learning:** XGBoost + Scikit-Learn
-- **Data Processing:** Pandas, NumPy
-- **Authentication:** Supabase (PostgreSQL + Row-Level Security)
-- **API Validation:** Pydantic V2
-- **Deployment:** Render (Auto-scaling, Health Checks)
+</details>
 
-### **Machine Learning Pipeline**
-- **Model:** XGBoost Classifier with Probability Calibration
-- **Features:** 9 engineered variables including Percent Predicted metrics
-- **Training Data:** Synthetic clinical dataset (N=10,000) generated using medical reference ranges
-- **Performance:** 95%+ accuracy on validation set with AUC-ROC > 0.98
+<details>
+<summary><strong>Anomaly Monitoring</strong></summary>
 
----
+### Inspect unusual combinations of measurements
 
-## 📸 System Visuals
+Isolation Forest flags unusual combinations against a simulated reference. These six examples reuse the seeded aliases and FEV1 readings with synthetic inputs for other fields.
 
-### 1. Probabilistic Risk Assessment
-*The AI Engine normalizes input data to present a granular risk score (e.g., 73%) with confidence intervals, moving beyond binary diagnosis.*
-<img width="100%" alt="Risk Prediction Engine" src="https://github.com/user-attachments/assets/d3dd2d06-b9d6-41b6-a760-aca17a63e533" />
+[![Six outlier cards with synthetic aliases, model scores and unusual FEV1, peak flow or oxygen saturation readings](docs/assets/flags.png)](docs/assets/flags.png)
 
-### 2. Longitudinal Patient Tracking
-*Clinicians can visualize the "Risk Trajectory" over time to monitor disease progression or recovery across multiple visits.*
-<img width="100%" alt="Patient History Graph" src="https://github.com/user-attachments/assets/748f1188-899a-45c4-993d-beeef2834927" />
+</details>
 
-### 3. Anomaly Detection & Monitoring
-*The system automatically flags critical deviations (e.g., sudden SpO2 drops) in patient cohorts for immediate review.*
-<img width="100%" alt="Anomaly Detection Dashboard" src="https://github.com/user-attachments/assets/77c4993e-7f05-4c4d-b3e4-78171e008ae2" />
+<details>
+<summary><strong>AI-Assisted Explanations</strong></summary>
 
----
+### Check the source of an explanation
 
-## 🚀 Live Deployment
+The local glossary explains measurement units and reference ratios. For questions spanning multiple topics, optional Gemini assistance selects a predefined entry.
 
-### Production URLs
-- **Frontend Application:** [https://respira-ai.vercel.app](https://respira-ai.vercel.app)
-- **Backend API:** [https://respira-ai.onrender.com](https://respira-ai.onrender.com)
-- **API Documentation:** [https://respira-ai.onrender.com/docs](https://respira-ai.onrender.com/docs)
+[![Model guide open beside the score with a local glossary answer about FEV1 and peak flow](docs/assets/glossary.png)](docs/assets/glossary.png)
 
-### Environment Configuration
-```bash
-# Frontend (.env.local)
-NEXT_PUBLIC_API_URL=https://respira-ai.onrender.com
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
+</details>
 
-# Backend (.env)
-DATABASE_URL=postgresql://...
-CORS_ORIGINS=https://respira-ai.vercel.app
-```
+## Model
 
----
+The XGBoost classifier learns a synthetic binary label derived from a simulated FEV1 ratio, oxygen saturation and a pollution index. The generator introduces randomness and forces some labels positive. Learning those rules does not establish that the classifier predicts asthma, exacerbations or future events.
 
-## 💻 Local Development Setup
+[![Simulation and historical training produce a frozen classifier that scores eleven features against its saved cutoff](docs/assets/pipeline.svg)](docs/assets/pipeline.svg)
 
-### Prerequisites
-- Node.js 18+ and npm/yarn
-- Python 3.11+
-- Git
+At inference, FastAPI calculates BMI and two percentages using the project's reference formulas. It orders eleven features to match the booster. The pollution input stays at 50 on the simulator's 0–99 scale. OpenWeather reports PM2.5 in different units, so a weather observation never changes the score.
 
-## 🚀 Installation & Setup
+The gauge expresses the positive-class score as a percentage. The saved cutoff of 0.42 determines the displayed class. Isolation Forest checks age, FEV1, PEF and oxygen saturation independently. Its flags do not change the score.
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/Rohit7606/Respira-AI.git
-cd Respira-AI
-```
+## Evaluation
 
-### 2. Start the Backend Server
-```bash
+A frozen-model check uses 10,000 fresh simulations with 2,556 positive labels. The evaluation keeps the stored threshold fixed and checks for exact feature overlap with both saved partitions. It supplies the generator's varying pollution index, whereas the dashboard fixes that feature.
+
+| Metric | Synthetic result |
+| --- | ---: |
+| Accuracy | 85.89% |
+| Precision | 67.57% |
+| Recall | 86.15% |
+| Specificity | 85.80% |
+| F1 | 0.7574 |
+| ROC-AUC | 0.9501 |
+| Average precision | 0.8888 |
+| Brier score | 0.0852 |
+
+[![Confusion matrix with 1,057 false positives and 354 false negatives beside a ten-bin calibration plot](docs/assets/evaluation.svg)](docs/assets/evaluation.svg)
+
+The mean score is 31.51% against a positive fraction of 25.56%. Several bins overestimate the observed frequency. The gauge therefore carries no probability guarantee or confidence interval. [Read the evaluation protocol](docs/RESEARCH.md) or inspect the [computed results](docs/evaluation.json).
+
+## Architecture
+
+Next.js and TypeScript render the dashboard. TanStack Query refreshes recent activity after a successful save. FastAPI verifies a Supabase session before scoring or reading history. The API uses the caller's token and a separate owner filter when querying Postgres.
+
+[![Next.js sends an authenticated assessment to FastAPI, which runs local models, requests optional weather, saves the result and returns it to the dashboard](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+
+The glossary runs on a separate request. Local rules identify supported topics. When several topics match, Gemini can choose a starting topic from that list. The panel always displays predefined research text. It cannot explain an individual's feature contributions.
+
+## Setup
+
+Use Python 3.12 and Node.js 24. Start in a fresh checkout. In the first terminal, create an isolated environment and start the loopback API with its in-memory account and history fixture.
+
+```sh
 cd apps/api
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest==9.1.1
+python fixture_server.py
 ```
-The API will be available at `http://localhost:8000`
 
-### 3. Start the Frontend Application
-```bash
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. In a second terminal, create `apps/web/.env.local` with these local settings before starting Next.js.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:8765
+NEXT_PUBLIC_SUPABASE_ANON_KEY=fixture
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8765
+```
+
+```sh
 cd apps/web
-npm install
-npm run dev
-```
-The application will be available at `http://localhost:3000`
-
-### 4. Run the ML Training Pipeline (Optional)
-```bash
-cd apps/api/ml
-python train.py  # Generates synthetic data, trains XGBoost & evaluates performance
+npm ci
+npm run dev -- -H 127.0.0.1
 ```
 
----
+Open [the local sign-in page](http://localhost:3000/auth). Use `fixture@example.invalid` and any invented test password of at least eight characters. The fixture accepts arbitrary credentials and shares one simulated identity. Restart it to discard all visits.
 
-## 📊 Project Status
+## Deployment
 
-| Domain | Status | Notes |
-|:-------|:-------|:------|
-| **Frontend** | ✅ **Production** | Deployed on Vercel with edge caching |
-| **Backend API** | ✅ **Production** | Live on Render with auto-scaling |
-| **ML Model** | ✅ **Stable** | XGBoost v1.0 with 95%+ accuracy |
-| **Authentication** | ✅ **Secure** | Supabase RLS policies active |
-| **Monitoring** | ✅ **Active** | Error tracking & performance metrics |
+The [listed web application](https://respira-ai.vercel.app) presents sign-in. The [listed API documentation](https://respira-ai.onrender.com/docs) may take time to wake. These links do not establish version parity or authenticated inference. Keep the fixture local. [Deployment prerequisites](DEPLOY.md) cover schema, environment and access checks.
 
----
+## Testing
 
-## 🔬 Clinical Methodology
+From the activated API directory, run `python -m pytest -q test_research.py` and `python -m ml.evaluate`. In the web directory, run `npm run lint`, `npx tsc --noEmit` and `npm run build` with the local settings above. With both fixture services running, install Chromium using `npx playwright install chromium` and run `node journey.mjs` against a fresh session.
 
-### Percent Predicted Calculation
-Respira-AI implements the **NHANES III Reference Equations** to normalize spirometry values:
+## Privacy and limits
 
-**For Males (FEV1):**
-```
-Predicted FEV1 = (0.5536 × Height_cm - 0.01303 × Age - 1.1782)
-Percent Predicted = (Measured FEV1 / Predicted FEV1) × 100
-```
+Use fictional aliases throughout. The dashboard reads the latest 100 assessments for the account. That window limits retrieval, not retention. A configured database keeps saved rows until deletion. Optional weather lookup sends a six-digit postal code to OpenWeather. Never place identifying information in the glossary or form.
 
-**For Females (FEV1):**
-```
-Predicted FEV1 = (0.4333 × Height_cm - 0.00361 × Age - 1.9782)
-Percent Predicted = (Measured FEV1 / Predicted FEV1) × 100
-```
+## Sustainability & Social Impact
 
-This ensures that a 65-year-old patient with FEV1 = 2.5L is correctly assessed differently than a 25-year-old with the same absolute value.
+<table><tr><td width="84"><a href="docs/assets/goal.svg"><img src="docs/assets/goal.svg" width="70" alt="White heart and pulse on SDG 3 green"></a></td><td><strong><a href="https://sdgs.un.org/goals/goal3">SDG 3 · Good Health and Well-being</a></strong><br>Respira-AI supports research into how respiratory measurements and model limitations are presented together. Effects on care or access have not been measured.</td></tr></table>
 
----
-
-## 🎯 Key Features
-
-- ✅ **Context-Aware Risk Assessment:** Understands that "FEV1 = 2.0L" means different things for different patients
-- ✅ **Probabilistic Confidence Scoring:** Provides 0-100% risk levels instead of binary classifications
-- ✅ **Real-Time Feature Importance:** Shows which clinical markers influenced the prediction
-- ✅ **Responsive Medical Interface:** Works seamlessly on tablets and clinical workstations
-- ✅ **Secure Patient Data Handling:** Row-level security with Supabase authentication
-- ✅ **API-First Design:** RESTful endpoints for integration with existing EMR systems
-
----
-
-<p align="center">
-  <strong>Empowering Healthcare Through Intelligent Systems</strong><br>
-  Built with ❤️ by Rohit
-</p>
+[Engineering and data notes](docs/RESEARCH.md) · [Figure generator](docs/figures.py) · [Verification workflow](.github/workflows/research.yml)

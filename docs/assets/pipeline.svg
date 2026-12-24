@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="520" viewBox="0 0 1120 520" font-family="Inter,Arial,sans-serif">
+<rect width="1120" height="520" fill="#f0faf8" rx="24"/>
+<text x="42" y="65" font-size="34" fill="#064e49" font-weight="700" text-anchor="start">From simulation to a model score</text>
+<path d="M354 183H401 M718 183H765 M930 267V322 M766 406H719 M402 406H355" stroke="#127e6d" stroke-width="4"/>
+<path fill="#127e6d" d="M401 183l-13 -9v18z M768 183l-13 -9v18z M930 323l-9 -13h18z M718 406l13 -9v18z M352 406l13 -9v18z"/>
+<rect x="38" y="103" width="316" height="164" rx="18" fill="#064e49"/>
+<text x="60" y="149" font-size="24" fill="white" font-weight="700" text-anchor="start">01   Simulation</text>
+<text x="60" y="194" font-size="21" fill="white" font-weight="500" text-anchor="start">Generate inputs</text>
+<text x="60" y="226" font-size="21" fill="white" font-weight="500" text-anchor="start">Assign rule-based labels</text>
+<rect x="402" y="103" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="424" y="149" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">02   Training</text>
+<text x="424" y="194" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Historical split</text>
+<text x="424" y="226" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">SMOTE before split</text>
+<rect x="766" y="103" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="788" y="149" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">03   Frozen artifact</text>
+<text x="788" y="194" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">XGBoost trees</text>
+<text x="788" y="226" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Saved cutoff 0.42</text>
+<rect x="766" y="322" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="788" y="368" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">04   New assessment</text>
+<text x="788" y="413" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Build eleven features</text>
+<text x="788" y="445" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Fixed pollution index</text>
+<rect x="402" y="322" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="424" y="368" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">05   Inference</text>
+<text x="424" y="413" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Read positive score</text>
+<text x="424" y="445" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Compare with cutoff</text>
+<rect x="38" y="322" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="60" y="368" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">06   Interpretation</text>
+<text x="60" y="413" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Synthetic target</text>
+<text x="60" y="445" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">No calibrated risk</text>
+</svg>

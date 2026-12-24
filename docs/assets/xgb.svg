@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="103" height="30" viewBox="0 0 103 30" font-family="Inter,Arial,sans-serif">
+<rect width="103" height="30" rx="7" fill="#064e49"/>
+<path d="M15 7V14M9 22V14H21V22" stroke="#86f5ca" stroke-width="2" fill="none"/>
+<text x="31" y="20" font-size="13.5" fill="white" font-weight="600" text-anchor="start">XGBoost</text>
+</svg>

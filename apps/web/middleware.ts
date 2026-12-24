@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
         }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const { data: { user: session } } = await supabase.auth.getUser()
 
     // Protect Dashboard Routes
     if (!session && request.nextUrl.pathname.startsWith('/dashboard')) {

@@ -36,3 +36,8 @@ pip-delete-this-directory.txt
 final_asthma_dataset.csv
 AGENTS.md
 Ref.png
+
+*.log
+.env.*
+!*.example
+apps/api/experiment/

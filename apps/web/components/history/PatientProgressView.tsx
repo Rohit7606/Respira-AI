@@ -1,24 +1,8 @@
 "use client"
 
 import { useMemo } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import {
-    Area,
-    AreaChart,
-    CartesianGrid,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis
-} from "recharts"
-import {
-    Activity,
-    TrendingDown,
-    TrendingUp,
-    Wind,
-    Calendar,
-    ShieldAlert
-} from "lucide-react"
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Activity, TrendingDown, TrendingUp, Wind, ShieldAlert } from "lucide-react"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { PredictionRecord } from "@/lib/api/generated"
@@ -90,16 +74,16 @@ export function PatientProgressView({ records, patientName, patientId }: Patient
                             <div className="p-1.5 rounded-md bg-emerald-100 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
                                 <Activity className="h-4 w-4" />
                             </div>
-                            Avg Risk Score
+                            Avg Model score
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold text-emerald-900">{(avgRisk * 100).toFixed(1)}%</div>
                         <p className="text-xs text-emerald-600/80 mt-1 flex items-center gap-1 font-medium">
                             {riskImprovement > 0 ? (
-                                <><TrendingDown className="h-3 w-3" /> Improved by {riskImprovement.toFixed(1)}%</>
+                                <><TrendingDown className="h-3 w-3" /> Down by {riskImprovement.toFixed(1)} points</>
                             ) : (
-                                <><TrendingUp className="h-3 w-3" /> Changed by {Math.abs(riskImprovement).toFixed(1)}%</>
+                                <><TrendingUp className="h-3 w-3" /> Up by {Math.abs(riskImprovement).toFixed(1)} points</>
                             )}
                             <span className="opacity-70 font-normal ml-1 text-emerald-600/60">since first visit</span>
                         </p>
@@ -140,8 +124,8 @@ export function PatientProgressView({ records, patientName, patientId }: Patient
             {/* Main Chart */}
             <Card variant="glass" className="border-teal-200/30 bg-white/40 shadow-xl shadow-teal-900/5 rounded-3xl overflow-hidden">
                 <CardHeader>
-                    <CardTitle className="text-teal-950">Risk Trajectory</CardTitle>
-                    <CardDescription className="text-teal-600/60">Visualizing risk score evolution over time.</CardDescription>
+                    <CardTitle className="text-teal-950">Score history</CardTitle>
+                    <CardDescription className="text-teal-600/60">Model scores across recorded assessments.</CardDescription>
                 </CardHeader>
                 <CardContent className="h-[350px]">
                     <ResponsiveContainer width="100%" height="100%">
@@ -174,7 +158,7 @@ export function PatientProgressView({ records, patientName, patientId }: Patient
                                                     {payload[0].payload.fullDate}
                                                 </div>
                                                 <div className="flex items-center gap-4">
-                                                    <span className="font-semibold text-teal-600">Risk Score:</span>
+                                                    <span className="font-semibold text-teal-600">Model score:</span>
                                                     <span className="font-bold text-base text-teal-900">{payload[0].value}%</span>
                                                 </div>
                                                 <div className="flex items-center gap-4 mt-1">

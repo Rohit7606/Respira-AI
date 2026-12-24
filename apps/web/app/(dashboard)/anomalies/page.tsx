@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useHistoryGet } from "@/lib/api/generated"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
-import { ShieldAlert, CheckCircle, XCircle, Calendar, Loader2 } from "lucide-react"
+import { ShieldAlert, CheckCircle, Calendar, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
@@ -11,21 +11,12 @@ import { motion, AnimatePresence } from "framer-motion"
 export const dynamic = 'force-dynamic'
 
 function AnomaliesContent() {
-    const { data: historyData, isLoading } = useHistoryGet()
+    const { data: historyData, isError, isLoading } = useHistoryGet()
     const [dismissedIds, setDismissedIds] = React.useState<Set<string>>(new Set())
 
-    // Load dismissed IDs from localStorage on mount
-    React.useEffect(() => {
-        const stored = localStorage.getItem("respira_dismissed_anomalies")
-        if (stored) {
-            setDismissedIds(new Set(JSON.parse(stored)))
-        }
-    }, [])
-
-    // Filter for high risk or just mocked "anomalies" since we don't store "is_outlier" boolean
     const anomalies = React.useMemo(() => {
         return historyData?.data?.filter(r =>
-            (r.trust_rating === 'low' || r.risk_score > 0.8) && !dismissedIds.has(r.id)
+            r.flagged_features?.length && !dismissedIds.has(r.id)
         ) || []
     }, [historyData, dismissedIds])
 
@@ -33,13 +24,13 @@ function AnomaliesContent() {
         const newSet = new Set(dismissedIds)
         newSet.add(id)
         setDismissedIds(newSet)
-        localStorage.setItem("respira_dismissed_anomalies", JSON.stringify(Array.from(newSet)))
 
         toast.success("Anomaly Dismissed", {
             description: `Record ${id.slice(0, 8)} has been hidden.`
         })
     }
 
+    if (isError) return <p role="alert">History unavailable. Check your session.</p>
     if (isLoading) {
         return (
             <div className="flex h-full items-center justify-center p-12">
@@ -62,7 +53,7 @@ function AnomaliesContent() {
                     Anomaly Detection
                 </h1>
                 <p className="text-amber-900/60 font-medium">
-                    AI-flagged predictions requiring clinical review. These events deviate significantly from expected baselines.
+                    Isolation Forest flags unusual combinations against a synthetic reference. Dismissals last until you leave this page.
                 </p>
             </motion.div>
 
@@ -94,7 +85,7 @@ function AnomaliesContent() {
                                         </div>
                                         <div className="flex flex-col items-end gap-1 shrink-0">
                                             <div className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border border-red-200/50">
-                                                Critical
+                                                Outlier
                                             </div>
                                             <div className="text-[10px] font-medium text-amber-900/50 flex items-center gap-1">
                                                 <Calendar className="h-3 w-3" />
@@ -107,7 +98,7 @@ function AnomaliesContent() {
                                     {/* Vitals Row - Merged Risk & FEV1 for better density */}
                                     <div className="flex justify-between items-stretch bg-white/50 rounded-2xl border border-amber-100/50 shadow-sm overflow-hidden">
                                         <div className="p-3 flex-1 border-r border-amber-100/50">
-                                            <span className="text-xs font-bold text-amber-800/70 uppercase tracking-wider block mb-1">Risk Score</span>
+                                            <span className="text-xs font-bold text-amber-800/70 uppercase tracking-wider block mb-1">Model score</span>
                                             <div className="flex items-baseline gap-0.5">
                                                 <span className="font-bold text-red-600 text-3xl">{(record.risk_score * 100).toFixed(0)}</span>
                                                 <span className="text-sm text-red-400 font-medium">%</span>
@@ -123,9 +114,6 @@ function AnomaliesContent() {
                                     <div className="p-3 bg-white/50 rounded-2xl border border-amber-100/50 shadow-sm space-y-2">
                                         <div className="flex justify-between items-center">
                                             <p className="text-[10px] text-amber-600/70 uppercase font-bold">Anomaly Factors</p>
-                                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md ${record.trust_rating === 'high' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-                                                {record.trust_rating} Confidence
-                                            </span>
                                         </div>
                                         <div className="flex flex-wrap gap-2">
                                             {(record as any).flagged_features && (record as any).flagged_features.length > 0 ? (
@@ -164,9 +152,9 @@ function AnomaliesContent() {
                         <div className="h-20 w-20 rounded-full bg-emerald-100/50 flex items-center justify-center mb-6">
                             <CheckCircle className="h-10 w-10 text-emerald-500" />
                         </div>
-                        <h3 className="text-xl font-bold text-emerald-950 font-display">System All Clear</h3>
+                        <h3 className="text-xl font-bold text-emerald-950 font-display">No open flags</h3>
                         <p className="text-emerald-800/60 max-w-sm mt-2">
-                            No anomalies detected in recent patient sessions. The AI monitoring system is active and running.
+                            No anomalies detected in recent patient sessions. Only the latest 100 assessments are shown.
                         </p>
                     </motion.div>
                 )}

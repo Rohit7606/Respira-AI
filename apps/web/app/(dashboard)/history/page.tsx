@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react"
 import { useHistoryGet } from "@/lib/api/generated"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Search, User, ChevronRight } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -19,7 +19,7 @@ type GroupedPatient = {
 }
 
 export default function HistoryPage() {
-    const { data: historyData, isLoading } = useHistoryGet()
+    const { data: historyData, isError, isLoading } = useHistoryGet()
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null)
 
@@ -70,6 +70,7 @@ export default function HistoryPage() {
         ? groupedPatients.find(p => p.id === selectedPatientId)
         : null
 
+    if (isError) return <p role="alert">History unavailable. Check your session.</p>
     return (
         <div className="flex flex-col h-[calc(100vh-80px)] gap-6 p-6 relative overflow-hidden rounded-3xl border border-teal-50/50 shadow-sm">
             <div className="absolute inset-0 mesh-gradient-light -z-10" />

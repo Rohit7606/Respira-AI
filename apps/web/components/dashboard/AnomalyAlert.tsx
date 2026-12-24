@@ -1,14 +1,5 @@
 "use client"
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { ShieldAlert } from "lucide-react"
 
 interface AnomalyAlertProps {
@@ -53,7 +44,7 @@ export function AnomalyAlert({ isOpen, onAcknowledge, anomalyScore, flaggedFeatu
                                 >
                                     <h3 className="font-bold text-xl text-amber-900">Unusual Patient Profile</h3>
                                     <p className="text-sm text-amber-700/80">
-                                        The Trust Engine detected that this patient&apos;s data deviates significantly from typical asthma profiles.
+                                        Isolation Forest found an unusual combination compared with simulated measurements.
                                     </p>
                                 </motion.div>
                             </div>

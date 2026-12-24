@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="520" viewBox="0 0 1120 520" font-family="Inter,Arial,sans-serif">
+<rect width="1120" height="520" fill="#f0faf8" rx="24"/>
+<text x="42" y="65" font-size="34" fill="#064e49" font-weight="700" text-anchor="start">An assessment round trip</text>
+<path d="M354 183H401 M718 183H765 M930 267V322 M766 406H719 M402 406H355" stroke="#127e6d" stroke-width="4"/>
+<path fill="#127e6d" d="M401 183l-13 -9v18z M768 183l-13 -9v18z M930 323l-9 -13h18z M718 406l13 -9v18z M352 406l13 -9v18z"/>
+<rect x="38" y="103" width="316" height="164" rx="18" fill="#064e49"/>
+<text x="60" y="149" font-size="24" fill="white" font-weight="700" text-anchor="start">01   Next.js</text>
+<text x="60" y="194" font-size="21" fill="white" font-weight="500" text-anchor="start">Intake form</text>
+<text x="60" y="226" font-size="21" fill="white" font-weight="500" text-anchor="start">Supabase session</text>
+<rect x="402" y="103" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="424" y="149" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">02   FastAPI</text>
+<text x="424" y="194" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Verify bearer token</text>
+<text x="424" y="226" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Validate request</text>
+<rect x="766" y="103" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="788" y="149" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">03   Local models</text>
+<text x="788" y="194" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">XGBoost score</text>
+<text x="788" y="226" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Isolation Forest flag</text>
+<rect x="766" y="322" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="788" y="368" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">04   Optional weather</text>
+<text x="788" y="413" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Postal code lookup</text>
+<text x="788" y="445" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Separate from score</text>
+<rect x="402" y="322" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="424" y="368" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">05   Supabase</text>
+<text x="424" y="413" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Insert under owner ID</text>
+<text x="424" y="445" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Row-level policies</text>
+<rect x="38" y="322" width="316" height="164" rx="18" fill="#c7eee4"/>
+<text x="60" y="368" font-size="24" fill="#064e49" font-weight="700" text-anchor="start">06   Dashboard</text>
+<text x="60" y="413" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Display saved result</text>
+<text x="60" y="445" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Refresh recent history</text>
+</svg>

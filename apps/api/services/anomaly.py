@@ -9,7 +9,7 @@ class AnomalyDetector:
             n_estimators=100,
             contamination=0.05,  # We expect ~5% of data to be outliers
             random_state=42,
-            n_jobs=-1
+            n_jobs=1
         )
         self.is_fitted = False
         self._fit_on_synthetic_data()
@@ -22,21 +22,22 @@ class AnomalyDetector:
         # Feature order: [age, fev1, pef, spo2]
         
         # Generate normal data (Broad medical ranges)
+        rng = np.random.default_rng(42)
         n_samples = 10000
         
         # Age: Uniform-ish from 5 to 90
-        ages = np.random.uniform(5, 90, n_samples)
+        ages = rng.uniform(5, 90, n_samples)
         
         # FEV1: Normal Mean 3.5, SD 1.2, clipped 0.5-6.0
         # Covers both kids (low FEV1) and athletes (high FEV1)
-        fev1s = np.clip(np.random.normal(3.5, 1.2, n_samples), 0.5, 7.0)
+        fev1s = np.clip(rng.normal(3.5, 1.2, n_samples), 0.5, 7.0)
         
         # PEF: Mean 400, SD 150, clipped 50-800
-        pefs = np.clip(np.random.normal(400, 150, n_samples), 50, 800)
+        pefs = np.clip(rng.normal(400, 150, n_samples), 50, 800)
         
         # SpO2: Mean 96, SD 3, clipped 80-100
         # Allow wider range of 'acceptable' saturation before calling it an anomaly (vs critical risk)
-        spo2s = np.clip(np.random.normal(96, 3, n_samples), 80, 100)
+        spo2s = np.clip(rng.normal(96, 3, n_samples), 80, 100)
         
         X = np.column_stack((ages, fev1s, pefs, spo2s))
         
@@ -44,7 +45,6 @@ class AnomalyDetector:
         self.clf.set_params(contamination=0.01)
         self.clf.fit(X)
         self.is_fitted = True
-        print("✅ Anomaly Detector Fitted (Relaxed Mode)")
 
     def detect(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -62,7 +62,7 @@ class AnomalyDetector:
         # Score: Lower is more anomalous
         score = self.clf.decision_function(features)[0]
         
-        is_outlier = prediction == -1
+        is_outlier = bool(prediction == -1)
         
         flagged = []
         if is_outlier:
@@ -97,7 +97,7 @@ class AnomalyDetector:
                 flagged.append(f"{direction} PEF ({data['pef']}L/min)")
 
             if z_spo2 < -threshold: # We only care about low SpO2
-                flagged.append(f"Critical SpO2 ({data['spo2']}%)")
+                flagged.append(f"Unusual SpO2 ({data['spo2']}%)")
 
             # Fallback for complex multivariate outliers that don't trigger single-var thresholds
             if not flagged:

@@ -1,16 +1,16 @@
-import axios from 'axios';
+import axios from "axios"
+import { supabase } from "@/lib/supabase"
 
 export const customInstance = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-});
+    baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+    timeout: 90000,
+})
 
-// Add interceptor for Auth later
-customInstance.interceptors.request.use(
-    (config) => {
-        // const token = await supabase.auth.getSession();
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
+customInstance.interceptors.request.use(async config => {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) throw new Error("Sign in required")
+    config.headers.Authorization = `Bearer ${session.access_token}`
+    return config
+})
 
-export default customInstance;
+export default customInstance

@@ -1,20 +1,8 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
-import {
-    Activity,
-    Wind,
-    ShieldAlert,
-    MessageSquareText,
-    Bot,
-    Loader2,
-} from "lucide-react"
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { useState, Suspense } from "react"
+import { Activity, Wind, ShieldAlert, MessageSquareText, Bot, Loader2 } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PatientIntakeForm } from "@/components/dashboard/PatientIntakeForm"
@@ -23,7 +11,6 @@ import { HistoryTrendChart } from "@/components/dashboard/HistoryTrendChart"
 import { PredictionResponse, useHistoryGet, useStatsGet } from "@/lib/api/generated"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
-import { useSearchParams } from "next/navigation"
 
 // Components
 import { EnvironmentalContextCard } from "@/components/dashboard/EnvironmentalContextCard"
@@ -31,13 +18,12 @@ import { EnvironmentalFallback } from "@/components/dashboard/EnvironmentalFallb
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { AnomalyAlert } from "@/components/dashboard/AnomalyAlert"
 import { ExplainerChat, Message } from "@/components/dashboard/ExplainerChat"
-import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid"
+import { BentoGridItem } from "@/components/ui/bento-grid"
 
 export const dynamic = 'force-dynamic'
 
 function DashboardContent() {
-    const searchParams = useSearchParams()
-    const searchTerm = searchParams.get("search")?.toLowerCase() || ""
+    const [searchTerm, setSearchTerm] = useState("")
 
     const [predictionResult, setPredictionResult] = useState<PredictionResponse | null>(null)
     const [showAnomalyAlert, setShowAnomalyAlert] = useState(false)
@@ -45,25 +31,19 @@ function DashboardContent() {
     const [currentFeatures, setCurrentFeatures] = useState<any>(null)
     const [messages, setMessages] = useState<Message[]>([])
 
-    const { data: historyData, refetch: refetchHistory } = useHistoryGet()
-    const { data: statsData, refetch: refetchStats } = useStatsGet()
+    const { data: historyData, isError, isLoading, refetch: refetchHistory } = useHistoryGet()
+    const { data: statsData, isError: statsError, refetch: refetchStats } = useStatsGet()
 
-    const [isMounted, setIsMounted] = useState(false)
-
-    useEffect(() => {
-        setIsMounted(true)
-        refetchHistory()
-        refetchStats()
-    }, [refetchHistory, refetchStats])
 
     const handleSuccess = (result: PredictionResponse, features?: any) => {
+        setShowChat(false)
         setPredictionResult(result)
         if (features) setCurrentFeatures(features)
 
         setMessages([{
             id: "welcome",
             role: "assistant",
-            text: `I've analyzed the patient profile (Risk: ${(result.prediction.risk_score * 100).toFixed(0)}%). Ask me about the key drivers.`
+            text: `Model score (${(result.prediction.risk_score * 100).toFixed(0)}%). Ask about measurements, environment or outliers.`
         }])
 
         if (result.anomaly_detection && result.anomaly_detection.is_outlier) {
@@ -77,15 +57,19 @@ function DashboardContent() {
     }
 
     // Filter history based on search
-    const filteredHistory = isMounted ? (historyData?.data?.filter(record => {
+    const filteredHistory = (historyData?.data?.filter(record => {
         if (!searchTerm) return true
         const nameMatch = record.patient_name?.toLowerCase().includes(searchTerm)
         const idMatch = record.id.toLowerCase().includes(searchTerm)
         return nameMatch || idMatch
-    }) || []) : []
+    }) || [])
 
     return (
         <div className="flex flex-col min-h-screen gap-6 p-6 relative bg-background/50">
+            <p className="text-sm text-teal-900">Research only · Use synthetic aliases and measurements. No clinical decisions.</p>
+            <input aria-label="Filter recent assessments" className="border rounded-lg bg-white px-4 py-2" placeholder="Filter recent assessments" onChange={e => setSearchTerm(e.target.value.toLowerCase())} />
+            {isLoading && <p role="status">Loading assessments…</p>}
+            {(isError || statsError) && <p role="alert">Assessment history or statistics unavailable.</p>}
             {/* Background Mesh */}
             <div className="absolute inset-0 mesh-gradient-light opacity-30 pointer-events-none -z-10" />
 
@@ -140,9 +124,9 @@ function DashboardContent() {
                         </div>
                         <div>
                             <div className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                                {statsData?.data?.total_patients || 0}
+                                {statsData?.data?.total_patients ?? "—"}
                             </div>
-                            <p className="text-xs text-slate-500 mt-1 font-medium">Analyzed to date</p>
+                            <p className="text-xs text-slate-500 mt-1 font-medium">Aliases in latest 100</p>
                         </div>
                     </div>
                 </BentoGridItem>
@@ -152,14 +136,14 @@ function DashboardContent() {
                 >
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider">High Risk</h3>
+                            <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider">At or above cutoff</h3>
                             <ShieldAlert className="h-5 w-5 text-rose-500" />
                         </div>
                         <div>
                             <div className="text-4xl font-black text-rose-600 tracking-tight">
-                                {statsData?.data?.high_risk_count || 0}
+                                {statsData?.data?.high_risk_count ?? "—"}
                             </div>
-                            <p className="text-xs text-rose-600/70 mt-1 font-medium">Critical cases flagged</p>
+                            <p className="text-xs text-rose-600/70 mt-1 font-medium">Assessments in the latest 100</p>
                         </div>
                     </div>
                 </BentoGridItem>
@@ -174,9 +158,9 @@ function DashboardContent() {
                         </div>
                         <div>
                             <div className="text-4xl font-black text-emerald-600 tracking-tight">
-                                {statsData?.data?.avg_fev1?.toFixed(1) || "0.0"} <span className="text-xl font-semibold text-emerald-600/60">L</span>
+                                {statsData?.data?.avg_fev1?.toFixed(1) ?? "—"} <span className="text-xl font-semibold text-emerald-600/60">L</span>
                             </div>
-                            <p className="text-xs text-emerald-600/70 mt-1 font-medium">Population Average</p>
+                            <p className="text-xs text-emerald-600/70 mt-1 font-medium">Latest 100 assessments</p>
                         </div>
                     </div>
                 </BentoGridItem>
@@ -199,15 +183,12 @@ function DashboardContent() {
                                 <ErrorBoundary fallback={<EnvironmentalFallback />}>
                                     <EnvironmentalContextCard
                                         data={predictionResult.environmental_data}
-                                        isLoading={false}
                                     />
                                 </ErrorBoundary>
 
                                 <RiskGaugeCard
                                     riskScore={predictionResult.prediction.risk_score}
-                                    lowerBound={predictionResult.trust_signal.prediction_interval.lower_bound}
-                                    upperBound={predictionResult.trust_signal.prediction_interval.upper_bound}
-                                    trustRating={predictionResult.trust_signal.trust_rating}
+                                    threshold={predictionResult.prediction.threshold}
                                 />
 
                                 <div className="flex justify-center flex-col items-center gap-3 p-4 glass rounded-xl border-dashed border-2 border-teal-200/30">
@@ -235,7 +216,7 @@ function DashboardContent() {
                                 transition={{ duration: 0.3 }}
                             >
                                 <PatientIntakeForm
-                                    onPredictionSuccess={(data) => handleSuccess(data)}
+
                                     onPredictionSuccessWithData={(data, features) => handleSuccess(data, features)}
                                 />
                             </motion.div>
@@ -272,8 +253,7 @@ function DashboardContent() {
                                                         </p>
                                                         <span className={cn(
                                                             "text-xs font-bold px-2 py-0.5 rounded-full",
-                                                            record.risk_score > 0.7 ? "bg-red-100 text-red-700" :
-                                                                record.risk_score > 0.3 ? "bg-amber-100 text-amber-700" :
+                                                            record.above_cutoff ? "bg-teal-100 text-teal-900" :
                                                                     "bg-emerald-100 text-emerald-700"
                                                         )}>
                                                             {(record.risk_score * 100).toFixed(0)}%

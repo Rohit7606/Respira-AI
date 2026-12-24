@@ -1,0 +1,15 @@
+name: Public service readiness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1,9,17 * * *'
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify sign-in, API model and database readiness without user data
+        run: |
+          curl -fsSL --max-time 30 --retry 2 https://respira-ai.vercel.app/auth -o /dev/null
+          curl -fsS --max-time 90 --retry 2 --retry-delay 10 https://respira-ai.onrender.com/ready | jq -e '.status == "ready"'

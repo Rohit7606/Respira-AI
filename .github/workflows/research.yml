@@ -1,0 +1,42 @@
+name: Research checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:8765
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8765
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - working-directory: apps/api
+        run: |
+          python -m pip install -r requirements.txt pytest==9.1.1
+          python -m pytest -q test_research.py
+          python -m ml.evaluate
+      - working-directory: apps/web
+        run: |
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Local browser journey
+        run: |
+          (cd apps/api && python fixture_server.py) &
+          (cd apps/web && npm run start -- -H 127.0.0.1) &
+          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8765/health
+          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3000/auth -o /dev/null
+          node apps/web/journey.mjs
