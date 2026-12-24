@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { Activity, ShieldAlert, Wind, LogOut } from "lucide-react"
 import { createBrowserClient } from '@supabase/ssr'
 
@@ -11,7 +11,7 @@ import { toast } from "sonner"
 
 export function Sidebar({ className }: React.HTMLAttributes<HTMLDivElement>) {
     const pathname = usePathname()
-    const router = useRouter()
+
     const supabase = createBrowserClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -19,7 +19,7 @@ export function Sidebar({ className }: React.HTMLAttributes<HTMLDivElement>) {
 
     const handleSignOut = async () => {
         await supabase.auth.signOut()
-        router.push("/auth")
+        window.location.replace("/auth")
         toast.success("Signed out successfully")
     }
 

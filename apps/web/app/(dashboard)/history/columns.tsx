@@ -12,7 +12,7 @@ export type HistoryRecord = {
     age: number
     fev1: number
     risk_score: number
-    trust_rating: string
+    flagged_features: string[]
 }
 
 export const columns: ColumnDef<HistoryRecord>[] = [
@@ -89,7 +89,7 @@ export const columns: ColumnDef<HistoryRecord>[] = [
                     variant="ghost"
                     onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                 >
-                    Risk Score
+                    Model score
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
             )
@@ -104,8 +104,8 @@ export const columns: ColumnDef<HistoryRecord>[] = [
         },
     },
     {
-        accessorKey: "trust_rating",
+        accessorKey: "flagged_features",
         header: "Trust",
-        cell: ({ row }) => <div className="capitalize">{row.getValue("trust_rating")}</div>,
+        cell: ({ row }) => <div className="capitalize">{row.getValue("flagged_features")}</div>,
     },
 ]

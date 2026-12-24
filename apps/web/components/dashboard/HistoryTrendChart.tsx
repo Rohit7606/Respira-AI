@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Line, LineChart, ResponsiveContainer, Tooltip } from "recharts"
 import { PredictionRecord } from "@/lib/api/generated"
 
 interface HistoryTrendChartProps {

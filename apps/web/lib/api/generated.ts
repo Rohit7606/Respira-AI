@@ -74,18 +74,10 @@ export type PredictionRequest = {
     patient_id?: string;
 };
 
-export type PredictionInterval = {
-    lower_bound: number;
-    upper_bound: number;
-};
-
-export type TrustSignal = {
-    trust_rating: 'high' | 'medium' | 'low';
-    prediction_interval: PredictionInterval;
-};
-
 export type Prediction = {
     risk_score: number;
+    above_cutoff: boolean;
+    threshold: number;
 };
 
 export type EnvironmentalData = {
@@ -104,8 +96,7 @@ export type AnomalyDetection = {
 
 export type PredictionResponse = {
     prediction: Prediction;
-    trust_signal: TrustSignal;
-    environmental_data: EnvironmentalData;
+    environmental_data: EnvironmentalData | null;
     anomaly_detection: AnomalyDetection;
 };
 
@@ -183,8 +174,6 @@ export const usePredictRiskPredictPost = <TError = HTTPValidationError,
 
 export type ExplanationRequest = {
     query: string;
-    features: Record<string, unknown>;
-    risk_score: number;
 };
 
 export type ExplanationResponse = {
@@ -212,6 +201,8 @@ export const explainRisk = (
 export type PredictionRecord = {
     id: string;
     created_at: string;
+    patient_id: string;
+    flagged_features: string[];
     patient_name?: string; // Optional for backward compatibility
     age: number;
     fev1: number;
@@ -219,8 +210,8 @@ export type PredictionRecord = {
     spo2: number;
     zip_code: string;
     risk_score: number;
-    uncertainty: number;
-    trust_rating: 'high' | 'medium' | 'low';
+    above_cutoff: boolean;
+    threshold: number;
     gender?: string;
     smoking?: string;
     wheezing?: boolean;
@@ -259,7 +250,7 @@ export const useHistoryGet = <TData = AxiosResponse<PredictionRecord[]>, TError 
 export type StatsResponse = {
     total_patients: number;
     high_risk_count: number;
-    avg_fev1: number;
+    avg_fev1: number | null;
 }
 
 export const getStatsGet = () => {

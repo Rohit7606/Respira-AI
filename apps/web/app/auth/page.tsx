@@ -3,8 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Loader2, ShieldCheck, Mail, Lock, ArrowRight, CheckCircle2, Activity } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Loader2, Mail, Lock, ArrowRight, CheckCircle2, Activity } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card } from "@/components/ui/card"
@@ -35,7 +34,7 @@ export default function AuthPage() {
                 })
                 if (error) throw error
                 toast.success("Welcome back!", {
-                    description: "Accessing secure clinical dashboard...",
+                    description: "Opening research dashboard...",
                     icon: <CheckCircle2 className="h-4 w-4 text-primary" />
                 })
                 router.push("/dashboard")
@@ -113,7 +112,7 @@ export default function AuthPage() {
                                 <p className="text-muted-foreground text-sm max-w-[280px] mx-auto leading-relaxed">
                                     {isLogin
                                         ? "Secure access to predictive respiratory analytics."
-                                        : "Next-generation clinical intelligence platform."}
+                                        : "Research workspace for synthetic assessments."}
                                 </p>
                             </div>
                         </div>

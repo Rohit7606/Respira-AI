@@ -2,10 +2,10 @@ import { z } from "zod"
 
 export const patientIntakeSchema = z.object({
     patient_id: z.string().optional(),
-    patient_name: z.string().min(1, "Patient name is required"),
+    patient_name: z.string().trim().max(80).min(1, "Patient name is required"),
     age: z.preprocess(
         (val) => (val === "" ? undefined : Number(val)),
-        z.number().min(0, "Age must be at least 0").max(120, "Age must be at most 120")
+        z.number().int().min(18).max(89)
     ),
     fev1: z.preprocess(
         (val) => (val === "" ? undefined : Number(val)),
@@ -13,11 +13,11 @@ export const patientIntakeSchema = z.object({
     ),
     pef: z.preprocess(
         (val) => (val === "" ? undefined : Number(val)),
-        z.number().min(50, "PEF must be at least 50 L/min").max(700, "PEF must be at most 700 L/min")
+        z.number().int().min(50, "PEF must be at least 50 L/min").max(700, "PEF must be at most 700 L/min")
     ),
     spo2: z.preprocess(
         (val) => (val === "" ? undefined : Number(val)),
-        z.number().min(70, "SpO2 must be at least 70%").max(100, "SpO2 must be at most 100%")
+        z.number().int().min(70, "SpO2 must be at least 70%").max(100, "SpO2 must be at most 100%")
     ),
     zip_code: z
         .string()
@@ -30,11 +30,11 @@ export const patientIntakeSchema = z.object({
     shortness_of_breath: z.boolean().default(false),
     height: z.preprocess(
         (val) => (val === "" ? undefined : Number(val)),
-        z.number().min(50, "Height must be valid (cm)").max(250).optional()
+        z.number().min(50, "Height must be valid (cm)").max(250)
     ),
     weight: z.preprocess(
         (val) => (val === "" ? undefined : Number(val)),
-        z.number().min(10, "Weight must be valid (kg)").max(300).optional()
+        z.number().min(10, "Weight must be valid (kg)").max(300)
     ),
     medication_use: z.boolean().default(false),
 })

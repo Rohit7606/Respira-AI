@@ -1,7 +1,7 @@
 import os
 import httpx
 import asyncio
-import random
+
 from typing import Optional
 from pydantic import BaseModel
 
@@ -15,16 +15,15 @@ class EnvironmentalData(BaseModel):
 class EnvironmentalService:
     def __init__(self):
         self.api_key = os.environ.get("OPENWEATHERMAP_API_KEY")
-        self.base_url = "http://api.openweathermap.org"
+        self.base_url = "https://api.openweathermap.org"
 
-    async def get_data(self, zip_code: str, country_code: str = "US") -> EnvironmentalData:
+    async def get_data(self, zip_code: str, country_code: str = "IN") -> Optional[EnvironmentalData]:
         # Load key from env (Rule 2 setup)
         if not self.api_key:
              self.api_key = os.environ.get("OPENWEATHERMAP_API_KEY")
 
         if not self.api_key:
-            print("Warning: OPENWEATHERMAP_API_KEY not found. Using fallback data.")
-            return self._get_fallback_data(zip_code)
+            return None
 
         try:
             async with httpx.AsyncClient() as client:
@@ -60,25 +59,8 @@ class EnvironmentalService:
                     humidity=w_data['main']['humidity'],
                     source="api"
                 )
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+            return None
 
-        except Exception as e:
-            print(f"Error fetching OWM data: {e}. Using fallback.")
-            return self._get_fallback_data(zip_code)
-
-    def _get_fallback_data(self, zip_code: str) -> EnvironmentalData:
-        # Graceful Degradation: Deterministic mock data based on zip
-        try:
-            seed = int(zip_code)
-            random.seed(seed)
-        except:
-            random.seed(42)
-            
-        return EnvironmentalData(
-            aqi=random.randint(1, 5),  # OWM uses 1-5 scale (1=Good, 5=Very Poor)
-            pm25=round(random.uniform(5.0, 55.0), 1),
-            temperature=round(random.uniform(10.0, 35.0), 1),
-            humidity=random.randint(30, 80),
-            source="fallback"
-        )
 
 env_service = EnvironmentalService()

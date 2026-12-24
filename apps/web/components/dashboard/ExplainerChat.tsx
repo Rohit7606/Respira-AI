@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { X, Send, Stethoscope, Bot, User, Sparkles, Activity } from "lucide-react"
+import { X, Send, User, Sparkles, Activity } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { explainRisk } from "@/lib/api/generated"
@@ -25,49 +25,7 @@ interface ExplainerChatProps {
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>
 }
 
-// Enhanced Markdown Parser
-const MarkdownText = ({ text }: { text: string }) => {
-    const lines = text.split('\n')
-
-    return (
-        <div className="space-y-1.5 text-sm leading-relaxed text-slate-800">
-            {lines.map((line, i) => {
-                const trimmed = line.trim()
-                if (!trimmed) return <div key={i} className="h-1.5" />
-
-                // Headers
-                if (trimmed.startsWith('### ')) {
-                    return (
-                        <h4 key={i} className="font-bold text-teal-900 text-[15px] mt-3 mb-1.5 flex items-center gap-2">
-                            <span className="h-1 w-1 rounded-full bg-teal-500" />
-                            {trimmed.replace('### ', '')}
-                        </h4>
-                    )
-                }
-
-                // Bullet points
-                if (trimmed.startsWith('•') || trimmed.startsWith('-')) {
-                    const content = trimmed.replace(/^[•-]\s*/, '')
-                    return (
-                        <div key={i} className="flex gap-2.5 items-start pl-1 group">
-                            <span className="text-teal-400 mt-[7px] text-[10px] group-hover:text-teal-600 transition-colors">●</span>
-                            <span className="text-slate-700" dangerouslySetInnerHTML={{
-                                __html: content.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
-                            }} />
-                        </div>
-                    )
-                }
-
-                // Standard paragraph
-                return (
-                    <p key={i} className="text-slate-600" dangerouslySetInnerHTML={{
-                        __html: trimmed.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-                    }} />
-                )
-            })}
-        </div>
-    )
-}
+const MarkdownText = ({ text }: { text: string }) => <p className="text-sm leading-relaxed">{text}</p>
 
 export function ExplainerChat({ isOpen, onClose, currentPrediction, messages, setMessages }: ExplainerChatProps) {
     const [input, setInput] = useState("")
@@ -82,7 +40,7 @@ export function ExplainerChat({ isOpen, onClose, currentPrediction, messages, se
         scrollToBottom()
     }, [messages, isOpen, isLoading])
 
-    const [promptChips, setPromptChips] = useState<string[]>(["Why is the risk high?", "Treatment Plan", "Show Clinical Guidelines", "Lifestyle Advice"])
+    const promptChips = ["Model score", "Measurements", "Environment", "Anomaly flags"]
 
     const handleSend = async (manualInput?: string) => {
         const textToSend = manualInput || input
@@ -97,47 +55,22 @@ export function ExplainerChat({ isOpen, onClose, currentPrediction, messages, se
             // Optimistic Update (no delay needed for real AI)
 
             const response = await explainRisk({
-                query: userMsg.text,
-                features: currentPrediction.features,
-                risk_score: currentPrediction.risk_score
+                query: userMsg.text
             })
 
-            let fullText = response.data.text || ""
-
-            // Extract Suggested Questions
-            const suggestionMarker = "SUGGESTED_QUESTIONS"
-            if (fullText.includes(suggestionMarker)) {
-                const parts = fullText.split(suggestionMarker)
-                const mainText = (parts[0] || "").replace(/---\s*$/, '').trim()
-                const suggestionBlock = parts[1] || ""
-
-                // Parse lines starting with - or •
-                const newSuggestions = suggestionBlock
-                    .split('\n')
-                    .map(line => line.trim())
-                    .filter(line => line.startsWith('-') || line.startsWith('•'))
-                    .map(line => line.substring(1).trim())
-                    .slice(0, 4) // Limit to 4
-
-                if (newSuggestions.length > 0) {
-                    setPromptChips(newSuggestions)
-                }
-
-                fullText = mainText
-            }
-
+            const fullText = response.data.text
             const botMsg: Message = {
                 id: (Date.now() + 1).toString(),
                 role: "assistant",
                 text: fullText
             }
             setMessages(prev => [...prev, botMsg])
-        } catch (error) {
-            console.error(error)
+        } catch {
+
             setMessages(prev => [...prev, {
                 id: (Date.now() + 1).toString(),
                 role: "assistant",
-                text: "### Connection Error\n\nI couldn't reach the clinical engine. Please ensure the backend is running."
+                text: "### Connection Error\n\nI couldn't reach the glossary. Please ensure the backend is running."
             }])
         } finally {
             setIsLoading(false)
@@ -174,10 +107,10 @@ export function ExplainerChat({ isOpen, onClose, currentPrediction, messages, se
                                 </div>
                                 <div>
                                     <h3 className="font-bold text-slate-800 flex items-center gap-2 text-lg">
-                                        Dr. AI
+                                        Model guide
                                         <span className="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[10px] font-extrabold uppercase tracking-wider">Beta</span>
                                     </h3>
-                                    <p className="text-xs font-medium text-slate-500">Clinical Decision Support System</p>
+                                    <p className="text-xs font-medium text-slate-500">Research glossary</p>
                                 </div>
                             </div>
                             <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-9 w-9 hover:bg-slate-100 text-slate-400 hover:text-red-500 transition-colors">
@@ -283,7 +216,7 @@ export function ExplainerChat({ isOpen, onClose, currentPrediction, messages, se
                             </div>
                             <div className="text-center">
                                 <p className="text-[10px] uppercase tracking-widest text-slate-300 font-semibold">
-                                    AI Generated • Clinical Reference Only
+                                    Research glossary · No treatment advice
                                 </p>
                             </div>
                         </div>

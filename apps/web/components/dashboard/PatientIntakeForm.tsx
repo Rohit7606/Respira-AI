@@ -4,40 +4,16 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { Loader2, Trash2 } from "lucide-react"
-import { useQueryState, parseAsInteger, parseAsFloat, parseAsString } from "nuqs"
-import { motion, AnimatePresence } from "framer-motion"
+import { customInstance } from "@/lib/api/axios"
+import { motion } from "framer-motion"
 
 import { Button } from "@/components/ui/button"
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-    Form,
-    FormControl,
-    FormDescription,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/components/ui/form"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { patientIntakeSchema, PatientIntakeValues } from "@/lib/schemas"
 import { usePredictRiskPredictPost } from "@/lib/api/generated"
 
@@ -51,26 +27,18 @@ interface PatientIntakeFormProps {
 }
 
 export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWithData }: PatientIntakeFormProps) {
-    // URL State Management
-    const [age, setAge] = useQueryState("age", parseAsInteger)
-    const [name, setName] = useQueryState("name", parseAsString) // Added name query state
-    const [zip, setZip] = useQueryState("zip", parseAsString)
-    const [fev1, setFev1] = useQueryState("fev1", parseAsFloat)
-    const [pef, setPef] = useQueryState("pef", parseAsFloat)
-    const [spo2, setSpo2] = useQueryState("spo2", parseAsInteger) // Changed to parseAsInteger as per schema
-
     const [isPopoverOpen, setIsPopoverOpen] = useState(false) // Added state for popover
 
     const form = useForm<PatientIntakeValues>({
         resolver: zodResolver(patientIntakeSchema) as any, // Temporary bypass for strict type check
         defaultValues: {
             patient_id: undefined,
-            age: age ?? undefined,
-            patient_name: name ?? "", // Added patient_name to default values
-            fev1: fev1 ?? undefined,
-            pef: pef ?? undefined,
-            spo2: spo2 ?? undefined,
-            zip_code: zip ?? "",
+            age: undefined,
+            patient_name: "", // Added patient_name to default values
+            fev1: undefined,
+            pef: undefined,
+            spo2: undefined,
+            zip_code: "",
             gender: undefined,
             smoking: undefined,
             wheezing: false,
@@ -81,22 +49,6 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
         },
     })
 
-    // Sync form changes to URL with debounce to prevent focus loss
-    useEffect(() => {
-        const subscription = form.watch((value) => {
-            const timer = setTimeout(() => {
-                setAge(value.age ?? null)
-                setName(value.patient_name || null)
-                setZip(value.zip_code || null)
-                setFev1(value.fev1 ?? null)
-                setPef(value.pef ?? null)
-                setSpo2(value.spo2 ?? null)
-            }, 500) // 500ms debounce
-            return () => clearTimeout(timer)
-        })
-        return () => subscription.unsubscribe()
-    }, [form.watch, setAge, setName, setZip, setFev1, setPef, setSpo2])
-
     const { mutate, isPending } = usePredictRiskPredictPost()
 
     function onSubmit(data: PatientIntakeValues) {
@@ -104,9 +56,8 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
             { data },
             {
                 onSuccess: (response) => {
-                    console.log("Prediction Result:", response.data)
                     toast.success("Prediction Complete", {
-                        description: `Risk Score: ${(response.data.prediction.risk_score * 100).toFixed(0)}%`,
+                        description: `Model score: ${(response.data.prediction.risk_score * 100).toFixed(0)}%`,
                     })
                     if (onPredictionSuccess) onPredictionSuccess(response.data)
 
@@ -114,10 +65,9 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
                         onPredictionSuccessWithData(response.data, { ...data });
                     }
                 },
-                onError: (error: any) => {
-                    console.error("Prediction Error:", error)
+                onError: () => {
                     toast.error("Prediction Failed", {
-                        description: "Unable to calculate risk. Please check your inputs.",
+                        description: "Could not score or save. Check the session and service availability.",
                     })
                 },
             }
@@ -130,8 +80,7 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
         }
     }
 
-    function onInvalid(errors: any) {
-        console.error("Form Validation Errors:", errors)
+    function onInvalid() {
         toast.error("Validation Failed", {
             description: "Please correct the highlighted errors in the form.",
         })
@@ -139,6 +88,7 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
 
     const handleClear = () => {
         form.reset({
+            patient_id: undefined,
             patient_name: "",
             age: undefined,
             zip_code: "",
@@ -153,12 +103,6 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
             weight: undefined,
             medication_use: false,
         })
-        setName(null)
-        setAge(null)
-        setZip(null)
-        setFev1(null)
-        setPef(null)
-        setSpo2(null)
         setIsPopoverOpen(false)
         toast.info("Form cleared")
     }
@@ -178,16 +122,10 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
         const timeout = setTimeout(async () => {
             setIsSearching(true)
             try {
-                // In a real app config, use the proper API URL. 
-                // Assuming proxy or localhost for now based on context.
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-                const res = await fetch(`${apiUrl}/patients?query=${encodeURIComponent(searchTerm)}`)
-                if (res.ok) {
-                    const data = await res.json()
-                    setSearchResults(data)
-                }
-            } catch (error) {
-                console.error("Search failed", error)
+                const { data } = await customInstance.get("/patients")
+                setSearchResults(data.filter((p: {patient_name:string}) =>
+                    p.patient_name.toLowerCase().includes(searchTerm.toLowerCase())))
+            } catch {
             } finally {
                 setIsSearching(false)
             }
@@ -207,10 +145,7 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
         if (patient.height) form.setValue("height", patient.height)
         if (patient.weight) form.setValue("weight", patient.weight)
 
-        // Update URL state too
-        setName(patient.patient_name)
-        setAge(patient.age)
-        setZip(patient.zip_code)
+
 
         setSearchResults([])
         setSearchTerm("")
@@ -236,7 +171,7 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
                         <Button
                             variant={!isReturning ? "secondary" : "ghost"}
                             size="sm"
-                            onClick={() => { setIsReturning(false); form.setValue("patient_id", undefined); }}
+                            onClick={() => { setIsReturning(false); handleClear(); }}
                             className={cn("transition-all duration-300", !isReturning ? "bg-teal-600 text-white shadow-md hover:bg-teal-700" : "text-teal-600 hover:text-teal-800 hover:bg-teal-50/80")}
                         >
                             New
@@ -298,10 +233,10 @@ export function PatientIntakeForm({ onPredictionSuccess, onPredictionSuccessWith
                                     name="patient_name"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-base text-teal-900 font-medium">Patient Name <span className="text-red-500">*</span></FormLabel>
+                                            <FormLabel className="text-base text-teal-900 font-medium">Synthetic alias <span className="text-red-500">*</span></FormLabel>
                                             <FormControl>
                                                 <Input
-                                                    placeholder="John Doe"
+                                                    placeholder="Sample 07"
                                                     className="border-teal-200/60 focus-visible:ring-teal-500 placeholder:text-teal-900/40 bg-white/60 backdrop-blur-sm shadow-sm transition-all hover:bg-white/80 focus:bg-white"
                                                     {...field}
                                                     onChange={(e) => {
