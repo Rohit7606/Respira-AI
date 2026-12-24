@@ -1,39 +1,11 @@
-# Deployment Guide
+# Deployment boundaries
 
-## Vercel Deployment
+Use [local setup](README.md#setup) for demonstrations. Never deploy the permissive fixture server.
 
-### Recommended Configuration (Root Directory)
-We use the modern Vercel project configuration where the **Root Directory** is set in the Vercel Dashboard, rather than using a `vercel.json` file.
+The web project uses apps/web on Vercel. The listed API uses Render. Recent default-branch commits have Vercel production deployment records. Preview and Render trigger policies require confirmation before pushing.
 
-1.  Go to your Vercel Project Dashboard.
-2.  Navigate to **Settings** > **General**.
-3.  Located **Root Directory**.
-4.  Click **Edit** and set it to: `apps/web`.
-5.  Click **Save**.
+For a new isolated synthetic environment, review [the SQL schema](apps/api/schema.sql) and apply it only with authorization. It creates owner-scoped assessments. Existing unowned predictions are excluded. Verify both REST access and database policies using separate disposable accounts before enabling shared use. Revoke anonymous access to legacy tables and review retention, backups and deletion independently. Direct authenticated inserts are possible for an owner's rows, so stored scores cannot serve as tamper-proof evidence.
 
-### Environment Variables
-For the frontend to talk to the live backend, you must set the API URL.
+Run Python 3.12 from apps/api with the pinned dependencies and `uvicorn main:app`. Configure SUPABASE_URL, SUPABASE_ANON_KEY and WEB_ORIGIN on the API. Use the exact frontend origin with no trailing slash. Optional OPENWEATHERMAP_API_KEY and GEMINI_API_KEY stay server-side. Use HTTPS for remote services. Configure NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and NEXT_PUBLIC_API_URL at web build time. Never use a service-role key.
 
-1.  Go to **Settings** > **Environment Variables**.
-2.  Add a new variable:
-    - **Key:** `NEXT_PUBLIC_API_URL`
-    - **Value:** `https://respira-ai.onrender.com` (or your specific Render URL)
-3.  Click **Save**.
-4.  **Redeploy** (Go to Deployments > internal menu on the latest build > Redeploy) for the changes to take effect.
-
-### Build Settings
-Vercel should automatically detect Next.js.
-- **Framework Preset:** Next.js
-- **Build Command:** `next build` (default)
-- **Output Directory:** `.next` (default)
-
-### Why "Root Directory"?
-- This ensures Vercel treats `apps/web` as the home of the application.
-- It correctly handles all path routing, rewrites, and static assets from the root domain (`/`).
-- It avoids "Legacy Build" configurations that often cause 404s in monorepos.
-
-### Troubleshooting
-- **404 Not Found:**
-    - Verify **Root Directory** is `apps/web`.
-    - Verify you do NOT have a `vercel.json` file in the repository root (we deleted it).
-    - Redeploy (Settings > Git > Redeploy) if settings were changed after the last push.
+A functioning sign-in screen or Swagger page establishes only page availability. Verify session rejection, two-account isolation, scoring, failed writes and logout in staging. Resolve dataset and historical screenshot permissions before distributing a checkout. No medical use is authorized.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="510" viewBox="0 0 1120 510" font-family="Inter,Arial,sans-serif">
+<rect width="1120" height="510" rx="24" fill="#f0faf8"/>
+<text x="44" y="60" font-size="31" fill="#064e49" font-weight="700" text-anchor="start">Fixed cutoff 0.42</text>
+<text x="575" y="60" font-size="31" fill="#064e49" font-weight="700" text-anchor="start">Score calibration</text>
+<text x="44" y="100" font-size="20" fill="#064e49" font-weight="500" text-anchor="start">Rows = label   /   Columns = prediction</text>
+<text x="575" y="100" font-size="20" fill="#064e49" font-weight="500" text-anchor="start">Observed fraction vs mean score by bin</text>
+<text x="226" y="158" font-size="21" fill="#064e49" font-weight="500" text-anchor="middle">Negative</text>
+<text x="404" y="158" font-size="21" fill="#064e49" font-weight="500" text-anchor="middle">Positive</text>
+<text x="44" y="244" font-size="20" fill="#064e49" font-weight="500" text-anchor="start">Negative</text>
+<text x="44" y="356" font-size="20" fill="#064e49" font-weight="500" text-anchor="start">Positive</text>
+<path d="M672 140V401H1000" stroke="#608783" fill="none" stroke-width="2"/>
+<path d="M672 400L1000 140" stroke="#608783" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="145" y="180" width="166" height="103" rx="14" fill="#064e49"/>
+<text x="228" y="244" font-size="34" fill="white" font-weight="700" text-anchor="middle">6,387</text>
+<rect x="323" y="180" width="166" height="103" rx="14" fill="#c7eee4"/>
+<text x="406" y="244" font-size="34" fill="#064e49" font-weight="700" text-anchor="middle">1,057</text>
+<rect x="145" y="292" width="166" height="103" rx="14" fill="#c7eee4"/>
+<text x="228" y="356" font-size="34" fill="#064e49" font-weight="700" text-anchor="middle">354</text>
+<rect x="323" y="292" width="166" height="103" rx="14" fill="#064e49"/>
+<text x="406" y="356" font-size="34" fill="white" font-weight="700" text-anchor="middle">2,202</text>
+<circle cx="673.5155811979371" cy="398.5353640726059" r="7" fill="#008877"/>
+<circle cx="721.0472288193679" cy="375.1155115511551" r="7" fill="#008877"/>
+<circle cx="754.6379714195544" cy="363.3333333333333" r="7" fill="#008877"/>
+<circle cx="786.1785104911476" cy="337.893175074184" r="7" fill="#008877"/>
+<circle cx="818.0595059123906" cy="324.16666666666663" r="7" fill="#008877"/>
+<circle cx="851.6543072616946" cy="304.9546827794562" r="7" fill="#008877"/>
+<circle cx="885.1910356879234" cy="318.75" r="7" fill="#008877"/>
+<circle cx="917.6057957269378" cy="258.98305084745766" r="7" fill="#008877"/>
+<circle cx="950.9140395758989" cy="214.28571428571428" r="7" fill="#008877"/>
+<circle cx="995.6813791592916" cy="154.59093982420552" r="7" fill="#008877"/>
+<text x="652" y="406" font-size="18" fill="#064e49" font-weight="500" text-anchor="end">0</text>
+<text x="672" y="431" font-size="18" fill="#064e49" font-weight="500" text-anchor="middle">0</text>
+<text x="652" y="276.0" font-size="18" fill="#064e49" font-weight="500" text-anchor="end">0.5</text>
+<text x="836.0" y="431" font-size="18" fill="#064e49" font-weight="500" text-anchor="middle">0.5</text>
+<text x="652" y="146" font-size="18" fill="#064e49" font-weight="500" text-anchor="end">1</text>
+<text x="1000" y="431" font-size="18" fill="#064e49" font-weight="500" text-anchor="middle">1</text>
+<text x="44" y="475" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">10,000 new simulations   /   seed 20261224</text>
+<text x="575" y="475" font-size="21" fill="#064e49" font-weight="500" text-anchor="start">Dashed line = perfect agreement</text>
+</svg>
