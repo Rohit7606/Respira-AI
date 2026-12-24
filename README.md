@@ -12,7 +12,7 @@ Respira-AI brings respiratory measurements, a model score and a history of earli
 
 ## Respiratory Assessment
 
-Enter a synthetic alias, record FEV1, peak flow and oxygen saturation, and check recent assessments without leaving the intake form.
+The seeded intake example shows respiratory measurements alongside recent activity. Its high-risk counter illustrates sample data. The current dashboard counts assessments at or above the model cutoff.
 
 [![Respira-AI intake form beside the recent activity list and score trend for synthetic cases](docs/assets/assessment.png)](docs/assets/assessment.png)
 
@@ -30,7 +30,7 @@ The API encodes each assessment and calculates reference ratios. XGBoost returns
 
 ## Walkthrough
 
-Follow Sample 07 from intake to the glossary, then explore five visits for Case 01 and compare flagged measurements across aliases. The local fixture supplies account and storage responses. The API runs the saved model for each assessment.
+Follow Ashwin from intake to the glossary, then review Arjun’s two seeded visits and six outlier cards. The intake and history illustrations preserve the project’s seeded examples. The local API scores the new captures using seeded aliases and synthetic inputs.
 
 [![Workflow showing intake, scoring, glossary, repeated assessments and outlier review](docs/assets/journey.gif)](docs/assets/journey.gif)
 
@@ -45,7 +45,7 @@ Follow Sample 07 from intake to the glossary, then explore five visits for Case 
 
 The gauge shows how the score compares with the saved cutoff. When weather is unavailable, the panel explains the fixed pollution scenario.
 
-[![Model score of 42.8% beside recent activity, with a 42% cutoff and weather unavailable notice](docs/assets/score.png)](docs/assets/score.png)
+[![Model score of 0.4% beside recent activity, with a 42% cutoff and weather unavailable notice](docs/assets/score.png)](docs/assets/score.png)
 
 </details>
 
@@ -54,9 +54,9 @@ The gauge shows how the score compares with the saved cutoff. When weather is un
 
 ### Compare visits for one alias
 
-Select a returning alias to inspect the score trajectory, average FEV1 and flagged visits. A change in score alone cannot establish a health outcome.
+Arjun’s two seeded visits illustrate how the chart tracks a score over time. The improvement label describes a lower model score and gives no evidence of clinical benefit.
 
-[![Case 01 selected in the history list with five synthetic visits, an FEV1 summary and a score chart](docs/assets/history.png)](docs/assets/history.png)
+[![Arjun selected in the seeded history list with two visits, average FEV1 and a descending score chart](docs/assets/history.png)](docs/assets/history.png)
 
 </details>
 
@@ -65,7 +65,7 @@ Select a returning alias to inspect the score trajectory, average FEV1 and flagg
 
 ### Inspect unusual combinations of measurements
 
-Isolation Forest flags combinations that stand out against a simulated reference. The cards show which readings to inspect, including cases with low classifier scores.
+Isolation Forest flags unusual combinations against a simulated reference. These six examples reuse the seeded aliases and FEV1 readings with synthetic inputs for other fields.
 
 [![Six outlier cards with synthetic aliases, model scores and unusual FEV1, peak flow or oxygen saturation readings](docs/assets/flags.png)](docs/assets/flags.png)
 
