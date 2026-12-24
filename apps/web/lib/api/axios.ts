@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase"
 
 export const customInstance = axios.create({
     baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
-    timeout: 30000,
+    timeout: 90000,
 })
 
 customInstance.interceptors.request.use(async config => {

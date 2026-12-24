@@ -1,12 +1,12 @@
 # Use an official Python runtime as a parent image
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 # Set work directory
 WORKDIR /app
 
 # Install system dependencies (essential for some ML libraries)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
+    libgomp1 \
     python3-dev \
     && rm -rf /var/lib/apt/lists/*
 

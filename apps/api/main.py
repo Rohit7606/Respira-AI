@@ -20,10 +20,11 @@ from services.anomaly import anomaly_detector
 from services.clinical import clinical_service
 from services.environmental import env_service
 from services.explainer import explain
-from services.store import History, account
+from services.store import History, account, settings
 
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=[os.getenv('WEB_ORIGIN', 'http://localhost:3000')],
+default_origin = 'https://respira-ai.vercel.app' if os.getenv('RENDER') else 'http://localhost:3000'
+app.add_middleware(CORSMiddleware, allow_origins=[os.getenv('WEB_ORIGIN', default_origin)],
                    allow_methods=['GET', 'POST'], allow_headers=['Authorization', 'Content-Type'])
 ML = Path(__file__).parent / 'ml'
 FEATURES = 'Age Gender BMI Smoking Wheezing FEV1 PEF FEV1_Pct PEF_Pct SpO2 Pollution'.split()
@@ -100,6 +101,21 @@ def infer(row):
 @app.get('/health')
 def health():
     return {'status': 'running'}
+
+
+@app.get('/ready')
+async def ready():
+    url, key = settings()
+    try:
+        await run_in_threadpool(load)
+        async with httpx.AsyncClient(base_url=url, headers={'apikey': key}, timeout=8) as client:
+            result = await client.get('/rest/v1/rpc/respira_ready')
+            result.raise_for_status()
+            if result.json() is not True:
+                raise ValueError
+    except (ValueError, OSError, XGBoostError, httpx.HTTPError):
+        raise HTTPException(503, 'Research services unavailable') from None
+    return {'status': 'ready'}
 
 
 @app.post('/predict')

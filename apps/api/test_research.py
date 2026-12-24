@@ -122,3 +122,16 @@ def test_session_rejected(monkeypatch):
     monkeypatch.setenv('SUPABASE_ANON_KEY', 'fixture')
     with patch.object(httpx.AsyncClient, 'get', return_value=httpx.Response(401)), TestClient(main.app) as api:
         assert api.get('/history', headers={'Authorization':'Bearer invalid'}).status_code == 401
+
+
+@pytest.mark.parametrize('healthy', [True, False])
+def test_readiness_uses_no_patient_data(monkeypatch, healthy):
+    monkeypatch.setenv('SUPABASE_URL', 'https://fixture.invalid')
+    monkeypatch.delenv('SUPABASE_ANON_KEY', raising=False)
+    monkeypatch.setenv('SUPABASE_KEY', 'fixture')
+    response = httpx.Response(200, request=httpx.Request('GET', 'https://fixture.invalid'), json=healthy)
+    with patch.object(httpx.AsyncClient, 'get', return_value=response) as get, TestClient(main.app) as api:
+        result = api.get('/ready')
+        get.assert_awaited_once_with('/rest/v1/rpc/respira_ready')
+        assert result.status_code == (200 if healthy else 503)
+        assert 'fixture' not in result.text

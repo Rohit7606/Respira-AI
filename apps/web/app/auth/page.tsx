@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { Loader2, Mail, Lock, ArrowRight, CheckCircle2, Activity } from "lucide-react"
@@ -18,6 +18,13 @@ export default function AuthPage() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [focusedInput, setFocusedInput] = useState<string | null>(null)
+
+    // Let a sleeping API start while the visitor signs in. Send no session data.
+    useEffect(() => {
+        const base = process.env.NEXT_PUBLIC_API_URL
+        if (!base) return
+        void fetch(base + "/health", { credentials: "omit", cache: "no-store" }).catch(() => {})
+    }, [])
 
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault()

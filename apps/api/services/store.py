@@ -25,13 +25,18 @@ class History:
         response.raise_for_status()
 
 
+def settings():
+    url = os.getenv('SUPABASE_URL')
+    key = os.getenv('SUPABASE_ANON_KEY') or os.getenv('SUPABASE_KEY')
+    if not url or not key:
+        raise HTTPException(503, 'Account service unavailable')
+    return url, key
+
+
 async def account(auth: HTTPAuthorizationCredentials = Depends(HTTPBearer(auto_error=False))):
     if not auth:
         raise HTTPException(401, 'Sign in required')
-    url = os.getenv('SUPABASE_URL')
-    key = os.getenv('SUPABASE_ANON_KEY')
-    if not url or not key:
-        raise HTTPException(503, 'Account service unavailable')
+    url, key = settings()
     headers = {'apikey': key, 'Authorization': 'Bearer ' + auth.credentials}
     async with httpx.AsyncClient(base_url=url, headers=headers, timeout=8) as client:
         response = await client.get('/auth/v1/user')

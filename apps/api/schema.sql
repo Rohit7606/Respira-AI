@@ -13,3 +13,15 @@ create policy own_read on public.assessments for select to authenticated
   using (owner_id = auth.uid());
 create policy own_write on public.assessments for insert to authenticated
   with check (owner_id = auth.uid());
+
+-- A one-bit readiness probe. No visits, user IDs or table contents are read.
+create function public.respira_ready() returns boolean
+language sql stable security invoker set search_path = ''
+as $$
+  select exists (
+    select 1 from pg_catalog.pg_class
+    where oid = pg_catalog.to_regclass('public.assessments') and relrowsecurity
+  );
+$$;
+revoke all on function public.respira_ready() from public;
+grant execute on function public.respira_ready() to anon, authenticated;
