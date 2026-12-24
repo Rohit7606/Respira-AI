@@ -1,4 +1,4 @@
-![Respira AI respiratory decision support research prototype with layered teal paper lungs](docs/assets/respira-ai.png)
+[![Respira AI respiratory decision support research prototype with layered teal paper lungs](docs/assets/respira-ai.png)](docs/assets/respira-ai.png)
 
 # Respira-AI
 
@@ -6,15 +6,15 @@ Respira-AI brings respiratory measurements, a model score and a history of earli
 
 **Research prototype. Use synthetic data only. The score has no clinical validation and must never guide diagnosis, triage or treatment.**
 
-![Next.js](docs/assets/next.svg) ![TypeScript](docs/assets/ts.svg) ![FastAPI](docs/assets/api.svg) ![XGBoost](docs/assets/xgb.svg) ![Supabase](docs/assets/db.svg)
+[![Next.js](docs/assets/next.svg)](docs/assets/next.svg) [![TypeScript](docs/assets/ts.svg)](docs/assets/ts.svg) [![FastAPI](docs/assets/api.svg)](docs/assets/api.svg) [![XGBoost](docs/assets/xgb.svg)](docs/assets/xgb.svg) [![Supabase](docs/assets/db.svg)](docs/assets/db.svg)
 
 [Walkthrough](#walkthrough) · [Gallery](#gallery) · [Model](#model) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Setup](#setup) · [Testing](#testing)
 
-## Assessment workspace
+## Respiratory Assessment
 
-The dashboard puts a saved score beside recent activity. When weather observations are unavailable, the panel explains which assumption the model uses.
+Enter a synthetic alias, record FEV1, peak flow and oxygen saturation, and check recent assessments without leaving the intake form.
 
-[![Dashboard with a circular score gauge, saved cutoff and unavailable weather notice](docs/assets/score.png)](docs/assets/score.png)
+[![Respira-AI intake form beside the recent activity list and score trend for synthetic cases](docs/assets/assessment.png)](docs/assets/assessment.png)
 
 ## Why combine these views?
 
@@ -22,9 +22,15 @@ A single reading tells only part of the story. Forced expiratory volume in one s
 
 Respira-AI lets researchers ask three separate questions. How does a trained classifier score these inputs? Does the combination look unusual against a simulated reference? How does this visit compare with earlier ones under the same alias? The interface keeps those answers separate so a change in score or an outlier flag can be investigated on its own terms.
 
+### From measurements to a score
+
+The API encodes each assessment and calculates reference ratios. XGBoost returns a score that the dashboard compares with the saved cutoff.
+
+[![Illustrated path from respiratory inputs through feature preparation and XGBoost to the research dashboard with a 0.42 cutoff](docs/assets/overview.png)](docs/assets/overview.png)
+
 ## Walkthrough
 
-Follow one synthetic alias from the intake form to the glossary, then explore a five-visit history and an outlier. The local fixture supplies account and storage responses. The API runs the saved model for each assessment.
+Follow Sample 07 from intake to the glossary, then explore five visits for Case 01 and compare flagged measurements across aliases. The local fixture supplies account and storage responses. The API runs the saved model for each assessment.
 
 [![Workflow showing intake, scoring, glossary, repeated assessments and outlier review](docs/assets/journey.gif)](docs/assets/journey.gif)
 
@@ -32,37 +38,47 @@ Follow one synthetic alias from the intake form to the glossary, then explore a 
 
 ## Gallery
 
-### Record respiratory measurements
-
-Enter an alias, demographics, height, weight and respiratory measurements. The form records symptoms and medication use alongside the inputs the classifier consumes.
-
-[![Synthetic intake with FEV1 in litres, PEF in litres per minute and oxygen saturation as a percentage](docs/assets/assessment.png)](docs/assets/assessment.png)
-
 <details>
-<summary>Compare visits and inspect unusual readings</summary>
+<summary><strong>Model Score &amp; Environmental Context</strong></summary>
 
-### Follow one alias over time
+### Read the score alongside weather availability
 
-Choose a returning alias to see successive scores, average FEV1 and the number of flagged visits. Changes describe model outputs, not health outcomes.
+The gauge shows how the score compares with the saved cutoff. When weather is unavailable, the panel explains the fixed pollution scenario.
 
-[![Five synthetic visits under Sample 07 with score history and one anomaly event](docs/assets/history.png)](docs/assets/history.png)
-
-### Review an outlier
-
-Isolation Forest checks four measurements together. The review card lists unusual values, and dismissing a card hides it for the current page visit.
-
-[![Outlier review showing the recorded score and flagged measurements for a synthetic assessment](docs/assets/flags.png)](docs/assets/flags.png)
+[![Model score of 42.8% beside recent activity, with a 42% cutoff and weather unavailable notice](docs/assets/score.png)](docs/assets/score.png)
 
 </details>
 
 <details>
-<summary>Explore the explanation panel</summary>
+<summary><strong>Patient History &amp; Trends</strong></summary>
 
-### Look up a model concept
+### Compare visits for one alias
 
-Ask about measurements, environment or outliers. The source label distinguishes local glossary text from optional Gemini-assisted topic selection.
+Select a returning alias to inspect the score trajectory, average FEV1 and flagged visits. A change in score alone cannot establish a health outcome.
 
-[![Model guide showing the local explanation of respiratory measurement units](docs/assets/glossary.png)](docs/assets/glossary.png)
+[![Case 01 selected in the history list with five synthetic visits, an FEV1 summary and a score chart](docs/assets/history.png)](docs/assets/history.png)
+
+</details>
+
+<details>
+<summary><strong>Anomaly Monitoring</strong></summary>
+
+### Inspect unusual combinations of measurements
+
+Isolation Forest flags combinations that stand out against a simulated reference. The cards show which readings to inspect, including cases with low classifier scores.
+
+[![Six outlier cards with synthetic aliases, model scores and unusual FEV1, peak flow or oxygen saturation readings](docs/assets/flags.png)](docs/assets/flags.png)
+
+</details>
+
+<details>
+<summary><strong>AI-Assisted Explanations</strong></summary>
+
+### Check the source of an explanation
+
+The local glossary explains measurement units and reference ratios. For questions spanning multiple topics, optional Gemini assistance selects a predefined entry.
+
+[![Model guide open beside the score with a local glossary answer about FEV1 and peak flow](docs/assets/glossary.png)](docs/assets/glossary.png)
 
 </details>
 
@@ -70,7 +86,7 @@ Ask about measurements, environment or outliers. The source label distinguishes 
 
 The XGBoost classifier learns a synthetic binary label derived from a simulated FEV1 ratio, oxygen saturation and a pollution index. The generator introduces randomness and forces some labels positive. Learning those rules does not establish that the classifier predicts asthma, exacerbations or future events.
 
-![Simulation and historical training produce a frozen classifier that scores eleven features against its saved cutoff](docs/assets/pipeline.svg)
+[![Simulation and historical training produce a frozen classifier that scores eleven features against its saved cutoff](docs/assets/pipeline.svg)](docs/assets/pipeline.svg)
 
 At inference, FastAPI calculates BMI and two percentages using the project's reference formulas. It orders eleven features to match the booster. The pollution input stays at 50 on the simulator's 0–99 scale. OpenWeather reports PM2.5 in different units, so a weather observation never changes the score.
 
@@ -145,6 +161,6 @@ Use fictional aliases throughout. The dashboard reads the latest 100 assessments
 
 ## Sustainability & Social Impact
 
-<table><tr><td width="84"><img src="docs/assets/goal.svg" width="70" alt="White heart and pulse on SDG 3 green"></td><td><strong><a href="https://sdgs.un.org/goals/goal3">SDG 3 · Good Health and Well-being</a></strong><br>Respira-AI supports research into how respiratory measurements and model limitations are presented together. Effects on care or access have not been measured.</td></tr></table>
+<table><tr><td width="84"><a href="docs/assets/goal.svg"><img src="docs/assets/goal.svg" width="70" alt="White heart and pulse on SDG 3 green"></a></td><td><strong><a href="https://sdgs.un.org/goals/goal3">SDG 3 · Good Health and Well-being</a></strong><br>Respira-AI supports research into how respiratory measurements and model limitations are presented together. Effects on care or access have not been measured.</td></tr></table>
 
 [Engineering and data notes](docs/RESEARCH.md) · [Figure generator](docs/figures.py) · [Verification workflow](.github/workflows/research.yml)
