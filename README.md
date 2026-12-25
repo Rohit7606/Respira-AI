@@ -39,13 +39,13 @@ Follow Ashwin from intake to the glossary, then review Arjun’s two seeded visi
 ## Gallery
 
 <details>
-<summary><strong>Model Score &amp; Environmental Context</strong></summary>
+<summary><strong>Weather &amp; Air Quality</strong></summary>
 
-### Read the score alongside weather availability
+### Read local conditions alongside the score
 
-The gauge shows how the score compares with the saved cutoff. When weather is unavailable, the panel explains the fixed pollution scenario.
+This sample shows an estimated AQI of 114. The dashboard reports OpenWeather readings on a 1–5 scale. Local conditions provide context without changing the [model score](docs/assets/score.png).
 
-[![Model score of 0.4% beside recent activity, with a 42% cutoff and weather unavailable notice](docs/assets/score.png)](docs/assets/score.png)
+[![Estimated environmental readings showing PM2.5 of 40.9, a temperature of 35°C and 78% humidity](docs/assets/weather.png)](docs/assets/weather.png)
 
 </details>
 
