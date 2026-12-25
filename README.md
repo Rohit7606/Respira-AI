@@ -26,13 +26,13 @@ Together, these views help researchers study how a model responds to different i
 
 | Feature | What you can do |
 | --- | --- |
-| Respiratory assessment | Record forced expiratory volume in one second (FEV1), peak expiratory flow (PEF), oxygen saturation (SpO₂) and symptoms under a fictional alias. |
-| Model scoring | Compare the XGBoost score with the 42% cutoff that separates the two simulated classes. |
-| Environmental context | Look up temperature, humidity, fine particulate matter (PM2.5) and air quality by Indian postal code. |
-| Visit history | Select a returning case to compare scores and lung measurements across visits. |
-| Anomaly detection | Review unusual combinations of age, FEV1, PEF and SpO₂ independently of the classifier. |
-| Measurement glossary | Look up units, reference ratios, model scores and the meaning of an outlier flag. |
-| Account access | Sign in to save assessments and return to your own history. |
+| Intake | Record FEV1, peak flow, oxygen saturation and symptoms under a fictional alias. |
+| Scoring | Compare the XGBoost score with the 42% cutoff. |
+| Weather | Look up temperature, humidity, PM2.5 and air quality by Indian postal code. |
+| History | Compare lung function and scores across visits for one case. |
+| Outliers | Check for unusual combinations of age, airflow and oxygen readings. |
+| Glossary | Look up units, reference ratios and the meaning of a flag. |
+| Sign-in | Save assessments and return to your own history. |
 
 ## Interactive Walkthrough
 
@@ -93,7 +93,7 @@ Despite the “Real-time” label, this [estimated AQI of 114](docs/RESEARCH.md#
 
 ### Look up a measurement
 
-Open the model guide beside a result to check how FEV1 and peak flow are measured and compared with reference values.
+Check the units for forced expiratory volume in one second (FEV1) and peak expiratory flow (PEF), then see how each compares with a reference value.
 
 [![The Measurements topic explains litres, litres per minute and reference ratios beside the score](docs/assets/glossary.png)](docs/assets/glossary.png)
 
@@ -107,7 +107,7 @@ The simulator generates cases and assigns a binary label using the FEV1 referenc
 
 FastAPI calculates body mass index (BMI) and expresses FEV1 and PEF as percentages of their reference values. It orders eleven features for the saved classifier. The dashboard fixes the pollution index at 50 because the simulator’s scale has no direct conversion from measured PM2.5.
 
-Isolation Forest compares four inputs with a separate reference sample of 10,000 simulated cases. Its flags never change the classifier score.
+Isolation Forest compares age, FEV1, PEF and oxygen saturation (SpO₂) with a separate reference sample of 10,000 simulated cases. Its flags never change the classifier score.
 
 [![Training balances cases before splitting. Scoring branches into XGBoost and Isolation Forest. A separate evaluation varies pollution across fresh simulations.](docs/assets/pipeline.svg)](docs/assets/pipeline.svg)
 
@@ -147,14 +147,14 @@ The glossary handles questions separately. Local rules match topics. When severa
 
 ## Technology Stack
 
-| Responsibility | Technology |
+| Layer | Technology |
 | --- | --- |
-| Dashboard and charts | Next.js, React, TypeScript, TanStack Query, Recharts |
-| API and validation | Python, FastAPI, Pydantic, HTTPX |
-| Machine learning | XGBoost, scikit-learn, NumPy, pandas |
+| Frontend | Next.js, React, TypeScript, TanStack Query, Recharts |
+| Backend | Python, FastAPI, Pydantic, HTTPX |
+| Models | XGBoost, scikit-learn, NumPy, pandas |
 | Database | Supabase PostgreSQL with row-level security |
-| Authentication | Supabase Auth |
-| Optional services | OpenWeather for local conditions, Gemini for glossary topic selection |
+| Sign-in | Supabase Auth |
+| Services | Optional OpenWeather lookups and Gemini topic selection |
 | Testing and CI | pytest, Playwright, ESLint, TypeScript and GitHub Actions |
 
 ## Getting Started
