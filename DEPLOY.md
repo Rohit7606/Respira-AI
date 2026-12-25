@@ -1,8 +1,8 @@
 # Deployment boundaries
 
-Use [local setup](README.md#setup) for demonstrations. Never deploy the permissive fixture server.
+Use [local setup](README.md#getting-started) for demonstrations. Never deploy the permissive fixture server.
 
-The web project uses apps/web on Vercel. The listed API uses Render. Recent default-branch commits have Vercel production deployment records. Preview and Render trigger policies require confirmation before pushing.
+Vercel serves the Next.js project from `apps/web`. Render runs the FastAPI service from `apps/api`. Check the revision on each host when releasing changes.
 
 For a new isolated synthetic environment, review [the SQL schema](apps/api/schema.sql) and apply it only with authorization. It creates owner-scoped assessments. Existing unowned predictions are excluded. Verify both REST access and database policies using separate disposable accounts before enabling shared use. Revoke anonymous access to legacy tables and review retention, backups and deletion independently. Direct authenticated inserts are possible for an owner's rows, so stored scores cannot serve as tamper-proof evidence.
 

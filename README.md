@@ -2,99 +2,118 @@
 
 # Respira-AI
 
-Respira-AI brings respiratory measurements, a model score and a history of earlier assessments into one workspace. Researchers can follow a simulated case from intake through scoring, compare visits and inspect measurements that stand out from a synthetic reference population.
+Respira-AI is a research workspace for comparing respiratory measurements across visits. Enter a simulated assessment, see how a classifier scores it and check whether the measurements form an unusual combination.
 
-**Research prototype. Use synthetic data only. The score has no clinical validation and must never guide diagnosis, triage or treatment.**
+> **Research use only.** Use synthetic data only. The model lacks clinical validation and must never guide diagnosis, triage or treatment.
 
-[![Next.js](docs/assets/next.svg)](docs/assets/next.svg) [![TypeScript](docs/assets/ts.svg)](docs/assets/ts.svg) [![FastAPI](docs/assets/api.svg)](docs/assets/api.svg) [![XGBoost](docs/assets/xgb.svg)](docs/assets/xgb.svg) [![Supabase](docs/assets/db.svg)](docs/assets/db.svg)
+[![Next.js](docs/assets/next.svg)](apps/web/package.json) [![TypeScript](docs/assets/ts.svg)](apps/web/tsconfig.json) [![FastAPI](docs/assets/api.svg)](apps/api/main.py) [![XGBoost](docs/assets/xgb.svg)](apps/api/ml/evaluate.py) [![Supabase](docs/assets/db.svg)](apps/api/schema.sql)
 
-[Walkthrough](#walkthrough) · [Gallery](#gallery) · [Model](#model) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Setup](#setup) · [Testing](#testing)
+[Walkthrough](#interactive-walkthrough) · [Gallery](#gallery) · [Model](#machine-learning-pipeline) · [Evaluation](#model-evaluation) · [Architecture](#system-architecture) · [Quick start](#getting-started) · [Docs](#documentation)
 
 ## Respiratory Assessment
 
-The seeded intake example shows respiratory measurements alongside recent activity. Its high-risk counter illustrates sample data. The current dashboard counts assessments at or above the model cutoff.
+Choose a new or returning case, enter lung function and oxygen readings, then review recent scores alongside the intake form.
 
-[![Respira-AI intake form beside the recent activity list and score trend for synthetic cases](docs/assets/assessment.png)](docs/assets/assessment.png)
+[![Dashboard with respiratory intake fields, a returning case option and recent activity beside a trend line](docs/assets/assessment.png)](docs/assets/assessment.png)
 
-## Why combine these views?
+## Why Respira-AI?
 
-A single reading tells only part of the story. Forced expiratory volume in one second (FEV1), peak expiratory flow (PEF) and oxygen saturation use different units. A change in one measure can be hard to interpret without knowing what else changed between visits.
+Suppose a simulated case has a lower score at its second visit. What changed? The history chart shows the direction of the change. The measurements show whether airflow or oxygen saturation shifted. A separate outlier check can flag a combination worth inspecting even when the score is low.
 
-Respira-AI lets researchers ask three separate questions. How does a trained classifier score these inputs? Does the combination look unusual against a simulated reference? How does this visit compare with earlier ones under the same alias? The interface keeps those answers separate so a change in score or an outlier flag can be investigated on its own terms.
+Together, these views help researchers study how a model responds to different inputs. A falling score alone says nothing about recovery.
 
-### From measurements to a score
+## Key Features
 
-The API encodes each assessment and calculates reference ratios. XGBoost returns a score that the dashboard compares with the saved cutoff.
+| Feature | What you can do |
+| --- | --- |
+| Respiratory assessment | Record forced expiratory volume in one second (FEV1), peak expiratory flow (PEF), oxygen saturation (SpO₂) and symptoms under a fictional alias. |
+| Model scoring | Compare the XGBoost score with the 42% cutoff that separates the two simulated classes. |
+| Environmental context | Look up temperature, humidity, fine particulate matter (PM2.5) and air quality by Indian postal code. |
+| Visit history | Select a returning case to compare scores and lung measurements across visits. |
+| Anomaly detection | Review unusual combinations of age, FEV1, PEF and SpO₂ independently of the classifier. |
+| Measurement glossary | Look up units, reference ratios, model scores and the meaning of an outlier flag. |
+| Account access | Sign in to save assessments and return to your own history. |
 
-[![Illustrated path from respiratory inputs through feature preparation and XGBoost to the research dashboard with a 0.42 cutoff](docs/assets/overview.png)](docs/assets/overview.png)
+## Interactive Walkthrough
 
-## Walkthrough
+Follow an assessment from intake to the model guide, then explore a repeat visit and the anomaly dashboard. To try it yourself, [run the local demo](#getting-started).
 
-Follow Ashwin from intake to the glossary, then review Arjun’s two seeded visits and six outlier cards. The intake and history illustrations preserve the project’s seeded examples. The local API scores the new captures using seeded aliases and synthetic inputs.
-
-[![Workflow showing intake, scoring, glossary, repeated assessments and outlier review](docs/assets/journey.gif)](docs/assets/journey.gif)
-
-[Browse the static gallery](#gallery) · [Open the score view](docs/assets/score.png)
+[![Animated walkthrough of intake, scoring, the measurement glossary, visit history and outlier review](docs/assets/journey.gif)](docs/assets/journey.gif)
 
 ## Gallery
 
+[Respiratory assessment](#respiratory-assessment) starts the workflow. Expand a view below to explore the results, or select an image to see it at full size.
+
 <details>
-<summary><strong>Weather &amp; Air Quality</strong></summary>
+<summary><strong>Assessment Results</strong></summary>
 
-### Read local conditions alongside the score
+### Compare a score with the cutoff
 
-This sample shows an estimated AQI of 114. The dashboard reports OpenWeather readings on a 1–5 scale. Local conditions provide context without changing the [model score](docs/assets/score.png).
+The gauge shows a score of 0.4%, below the 42% cutoff. The model can score a visit even when weather data is unavailable.
 
-[![Estimated environmental readings showing PM2.5 of 40.9, a temperature of 35°C and 78% humidity](docs/assets/weather.png)](docs/assets/weather.png)
+[![Respiratory model score of 0.4% below the cutoff, with recent assessments on the right](docs/assets/score.png)](docs/assets/score.png)
 
 </details>
 
 <details>
 <summary><strong>Patient History &amp; Trends</strong></summary>
 
-### Compare visits for one alias
+### Follow one case across visits
 
-Arjun’s two seeded visits illustrate how the chart tracks a score over time. The improvement label describes a lower model score and gives no evidence of clinical benefit.
+Select an alias to see the visit count, average FEV1 and score trajectory. Arjun’s chart shows a drop between two assessments.
 
-[![Arjun selected in the seeded history list with two visits, average FEV1 and a descending score chart](docs/assets/history.png)](docs/assets/history.png)
-
-</details>
-
-<details>
-<summary><strong>Anomaly Monitoring</strong></summary>
-
-### Inspect unusual combinations of measurements
-
-Isolation Forest flags unusual combinations against a simulated reference. These six examples reuse the seeded aliases and FEV1 readings with synthetic inputs for other fields.
-
-[![Six outlier cards with synthetic aliases, model scores and unusual FEV1, peak flow or oxygen saturation readings](docs/assets/flags.png)](docs/assets/flags.png)
+[![Arjun’s two visits with a descending score chart and average FEV1 in litres](docs/assets/history.png)](docs/assets/history.png)
 
 </details>
 
 <details>
-<summary><strong>AI-Assisted Explanations</strong></summary>
+<summary><strong>Anomaly Detection</strong></summary>
 
-### Check the source of an explanation
+### Inspect flagged measurements
 
-The local glossary explains measurement units and reference ratios. For questions spanning multiple topics, optional Gemini assistance selects a predefined entry.
+Each card pairs a model score with unusual readings. Compare flagged cases to spot recurring patterns such as low peak flow.
 
-[![Model guide open beside the score with a local glossary answer about FEV1 and peak flow](docs/assets/glossary.png)](docs/assets/glossary.png)
+[![Six outlier cards showing model scores, FEV1 and flags for unusual measurements](docs/assets/flags.png)](docs/assets/flags.png)
 
 </details>
 
-## Model
+<details>
+<summary><strong>Weather &amp; Air Quality</strong></summary>
 
-The XGBoost classifier learns a synthetic binary label derived from a simulated FEV1 ratio, oxygen saturation and a pollution index. The generator introduces randomness and forces some labels positive. Learning those rules does not establish that the classifier predicts asthma, exacerbations or future events.
+### Read local conditions
 
-[![Simulation and historical training produce a frozen classifier that scores eleven features against its saved cutoff](docs/assets/pipeline.svg)](docs/assets/pipeline.svg)
+Despite the “Real-time” label, this [estimated AQI of 114](docs/RESEARCH.md#air-quality-scales) comes from simulated PM2.5 of 40.9 µg/m³. OpenWeather reports AQI on a separate 1–5 scale.
 
-At inference, FastAPI calculates BMI and two percentages using the project's reference formulas. It orders eleven features to match the booster. The pollution input stays at 50 on the simulator's 0–99 scale. OpenWeather reports PM2.5 in different units, so a weather observation never changes the score.
+[![Estimated air quality of 114 with PM2.5 of 40.9, temperature of 35°C and 78% humidity](docs/assets/weather.png)](docs/assets/weather.png)
 
-The gauge expresses the positive-class score as a percentage. The saved cutoff of 0.42 determines the displayed class. Isolation Forest checks age, FEV1, PEF and oxygen saturation independently. Its flags do not change the score.
+</details>
 
-## Evaluation
+<details>
+<summary><strong>Interactive Measurement Glossary</strong></summary>
 
-A frozen-model check uses 10,000 fresh simulations with 2,556 positive labels. The evaluation keeps the stored threshold fixed and checks for exact feature overlap with both saved partitions. It supplies the generator's varying pollution index, whereas the dashboard fixes that feature.
+### Look up a measurement
+
+Open the model guide beside a result to check how FEV1 and peak flow are measured and compared with reference values.
+
+[![The Measurements topic explains litres, litres per minute and reference ratios beside the score](docs/assets/glossary.png)](docs/assets/glossary.png)
+
+</details>
+
+## Machine Learning Pipeline
+
+The simulator generates cases and assigns a binary label using the FEV1 reference ratio, oxygen saturation, pollution and a random draw. Some combinations always receive the positive label. XGBoost learns to reproduce this synthetic target.
+
+[![Respiratory measurements pass through feature preparation and XGBoost to produce a dashboard score with a 0.42 cutoff](docs/assets/overview.png)](docs/assets/overview.png)
+
+FastAPI calculates body mass index (BMI) and expresses FEV1 and PEF as percentages of their reference values. It orders eleven features for the saved classifier. The dashboard fixes the pollution index at 50 because the simulator’s scale has no direct conversion from measured PM2.5.
+
+Isolation Forest compares four inputs with a separate reference sample of 10,000 simulated cases. Its flags never change the classifier score.
+
+[![Training balances cases before splitting. Scoring branches into XGBoost and Isolation Forest. A separate evaluation varies pollution across fresh simulations.](docs/assets/pipeline.svg)](docs/assets/pipeline.svg)
+
+## Model Evaluation
+
+On 10,000 fresh simulations, the classifier identified 2,202 of 2,556 positive cases and missed 354. It also classified 1,057 negative cases as positive. That means roughly one in three positive predictions was a false positive.
 
 | Metric | Synthetic result |
 | --- | ---: |
@@ -107,21 +126,44 @@ A frozen-model check uses 10,000 fresh simulations with 2,556 positive labels. T
 | Average precision | 0.8888 |
 | Brier score | 0.0852 |
 
-[![Confusion matrix with 1,057 false positives and 354 false negatives beside a ten-bin calibration plot](docs/assets/evaluation.svg)](docs/assets/evaluation.svg)
+### How closely do scores match observed frequencies?
 
-The mean score is 31.51% against a positive fraction of 25.56%. Several bins overestimate the observed frequency. The gauge therefore carries no probability guarantee or confidence interval. [Read the evaluation protocol](docs/RESEARCH.md) or inspect the [computed results](docs/evaluation.json).
+The mean score was 31.51%, while 25.56% of simulated cases had positive labels. Points below the diagonal show where the model overestimates that frequency.
 
-## Architecture
+[![Confusion matrix at the fixed cutoff and a ten-bin plot comparing mean scores with observed positive fractions](docs/assets/evaluation.svg)](docs/assets/evaluation.svg)
 
-Next.js and TypeScript render the dashboard. TanStack Query refreshes recent activity after a successful save. FastAPI verifies a Supabase session before scoring or reading history. The API uses the caller's token and a separate owner filter when querying Postgres.
+The gauge reports an uncalibrated score. A score of 70% does not mean a 70% chance of disease. Two details matter when interpreting the results.
 
-[![Next.js sends an authenticated assessment to FastAPI, which runs local models, requests optional weather, saves the result and returns it to the dashboard](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+- **Training split.** SMOTE generated additional minority examples before the train/test split. Closely related samples could therefore appear in both partitions.
+- **Evaluation population.** The [evaluation](docs/RESEARCH.md#reproduction) uses the saved classifier and cutoff on fresh simulations with pollution varying from 0 to 99. The results describe that range of simulations. Performance at the dashboard’s fixed value may differ.
 
-The glossary runs on a separate request. Local rules identify supported topics. When several topics match, Gemini can choose a starting topic from that list. The panel always displays predefined research text. It cannot explain an individual's feature contributions.
+## System Architecture
 
-## Setup
+Next.js sends the assessment with a Supabase access token. FastAPI verifies the session, runs both models and saves the result under the account ID. After the write succeeds, the dashboard displays the result and refreshes recent activity.
 
-Use Python 3.12 and Node.js 24. Start in a fresh checkout. In the first terminal, create an isolated environment and start the loopback API with its in-memory account and history fixture.
+[![Next.js and Supabase Auth connect to FastAPI, which runs local models and saves visits in PostgreSQL. Dashed branches show optional OpenWeather and Gemini requests.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+
+The glossary handles questions separately. Local rules match topics. When several match, Gemini can select one from the list. The guide always displays predefined text and cannot attribute an individual score to specific inputs.
+
+## Technology Stack
+
+| Responsibility | Technology |
+| --- | --- |
+| Dashboard and charts | Next.js, React, TypeScript, TanStack Query, Recharts |
+| API and validation | Python, FastAPI, Pydantic, HTTPX |
+| Machine learning | XGBoost, scikit-learn, NumPy, pandas |
+| Database | Supabase PostgreSQL with row-level security |
+| Authentication | Supabase Auth |
+| Optional services | OpenWeather for local conditions, Gemini for glossary topic selection |
+| Testing and CI | pytest, Playwright, ESLint, TypeScript and GitHub Actions |
+
+## Getting Started
+
+Use **Python 3.12** and **Node.js 24**. The local demo needs no external accounts or API keys.
+
+### 1. Start the local API
+
+From the repository root, run the following in a shell. On Windows PowerShell, replace the activation line with `.\.venv\Scripts\Activate.ps1`.
 
 ```sh
 cd apps/api
@@ -131,7 +173,9 @@ python -m pip install -r requirements.txt pytest==9.1.1
 python fixture_server.py
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. In a second terminal, create `apps/web/.env.local` with these local settings before starting Next.js.
+### 2. Start the dashboard
+
+In a fresh checkout, create `apps/web/.env.local` with these values.
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:8765
@@ -139,28 +183,60 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=fixture
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8765
 ```
 
+Open a second terminal at the repository root.
+
 ```sh
 cd apps/web
 npm ci
 npm run dev -- -H 127.0.0.1
 ```
 
-Open [the local sign-in page](http://localhost:3000/auth). Use `fixture@example.invalid` and any invented test password of at least eight characters. The fixture accepts arbitrary credentials and shares one simulated identity. Restart it to discard all visits.
+### 3. Try a repeat visit
+
+Open [local sign-in](http://localhost:3000/auth) with `fixture@example.invalid` and an invented password of at least eight characters. Save a fictional case, select **Returning** and change one reading. Open **Patient History** to compare the visits.
+
+The local server shares one in-memory identity and clears all visits on restart. Keep it on loopback.
 
 ## Deployment
 
-The [listed web application](https://respira-ai.vercel.app) presents sign-in. The [listed API documentation](https://respira-ai.onrender.com/docs) may take time to wake. These links do not establish version parity or authenticated inference. Keep the fixture local. [Deployment prerequisites](DEPLOY.md) cover schema, environment and access checks.
+[Open Respira-AI](https://respira-ai.vercel.app) or [explore the FastAPI endpoints](https://respira-ai.onrender.com/docs). The hosted API can take a minute to wake after inactivity. The [deployment guide](DEPLOY.md) covers authentication, database policies and service configuration.
 
 ## Testing
 
-From the activated API directory, run `python -m pytest -q test_research.py` and `python -m ml.evaluate`. In the web directory, run `npm run lint`, `npx tsc --noEmit` and `npm run build` with the local settings above. With both fixture services running, install Chromium using `npx playwright install chromium` and run `node journey.mjs` against a fresh session.
+### API and model
 
-## Privacy and limits
+With the virtual environment active in `apps/api`, run the tests and reproduce the saved model evaluation.
 
-Use fictional aliases throughout. The dashboard reads the latest 100 assessments for the account. That window limits retrieval, not retention. A configured database keeps saved rows until deletion. Optional weather lookup sends a six-digit postal code to OpenWeather. Never place identifying information in the glossary or form.
+```sh
+python -m pytest -q test_research.py
+python -m ml.evaluate
+```
+
+### Web and browser
+
+In `apps/web`, stop the development server before building. Keep the local API running.
+
+```sh
+npm run lint
+npx tsc --noEmit
+npm run build
+npx playwright install chromium
+npm run start -- -H 127.0.0.1
+```
+
+In another terminal, run `node journey.mjs` from `apps/web` to exercise sign-in, scoring, the glossary, history, anomaly review and error handling.
+
+## Privacy & Limitations
+
+- Use fictional aliases and synthetic measurements. Keep identifying details out of forms and questions.
+- History shows the latest 100 assessments per account. Hosted records remain in the database until deleted.
+- When enabled, OpenWeather receives a six-digit postal code. Gemini receives only matching topic names. Neither service needs the assessment record.
+- The reference formulas are approximations. An outlier flag cannot establish medical urgency.
 
 ## Sustainability & Social Impact
 
 <table><tr><td width="84"><a href="docs/assets/goal.svg"><img src="docs/assets/goal.svg" width="70" alt="White heart and pulse on SDG 3 green"></a></td><td><strong><a href="https://sdgs.un.org/goals/goal3">SDG 3 · Good Health and Well-being</a></strong><br>Respira-AI supports research into how respiratory measurements and model limitations are presented together. Effects on care or access have not been measured.</td></tr></table>
 
-[Engineering and data notes](docs/RESEARCH.md) · [Figure generator](docs/figures.py) · [Verification workflow](.github/workflows/research.yml)
+## Documentation
+
+[Research methods](docs/RESEARCH.md) · [Evaluation data](docs/evaluation.json) · [Rebuild the illustrations](docs/RESEARCH.md#rebuild-the-illustrations) · [CI workflow](.github/workflows/research.yml)
