@@ -1,6 +1,8 @@
-"""Render self-contained editable SVG figures. Run from the repository root."""
+"""Render the README figures from the repository root. See RESEARCH.md."""
 import json
 from pathlib import Path
+
+from diagrams import architecture, pipeline
 
 OUT = Path("docs/assets")
 ink = "#064e49"
@@ -14,32 +16,12 @@ def text(x, y, value, size=23, fill=ink, weight=500, anchor="start"):
 def write(name, width, height, parts):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}" font-family="Inter,Arial,sans-serif">')
-    (OUT / (name + ".svg")).write_text(chr(10).join([svg, *parts, "</svg>"]), encoding="utf8")
+    (OUT / (name + ".svg")).write_text(chr(10).join([svg, *parts, "</svg>"]), encoding="utf8", newline="\n")
 
 
-def flow(name, title, cards):
-    parts = ['<rect width="1120" height="520" fill="#f0faf8" rx="24"/>',
-             text(42, 65, title, 34, weight=700),
-             '<path d="M354 183H401 M718 183H765 M930 267V322 M766 406H719 M402 406H355" stroke="#127e6d" stroke-width="4"/>',
-             '<path fill="#127e6d" d="M401 183l-13 -9v18z M768 183l-13 -9v18z M930 323l-9 -13h18z M718 406l13 -9v18z M352 406l13 -9v18z"/>']
-    for i,(title,a,b) in enumerate(cards):
-        x=[38,402,766,766,402,38][i]
-        y=103 if i<3 else 322
-        parts.extend([f'<rect x="{x}" y="{y}" width="316" height="164" rx="18" fill="{ink if i==0 else mint}"/>',
-                      text(x+22,y+46,f"0{i+1}   {title}",24,"white" if i==0 else ink,700),
-                      text(x+22,y+91,a,21,"white" if i==0 else ink),
-                      text(x+22,y+123,b,21,"white" if i==0 else ink)])
-    write(name,1120,520,parts)
+architecture()
+pipeline()
 
-
-flow("architecture","An assessment round trip",[
-    ("Next.js","Intake form","Supabase session"),("FastAPI","Verify bearer token","Validate request"),
-    ("Local models","XGBoost score","Isolation Forest flag"),("Optional weather","Postal code lookup","Separate from score"),
-    ("Supabase","Insert under owner ID","Row-level policies"),("Dashboard","Display saved result","Refresh recent history")])
-flow("pipeline","From simulation to a model score",[
-    ("Simulation","Generate inputs","Assign rule-based labels"),("Training","Historical split","SMOTE before split"),
-    ("Frozen artifact","XGBoost trees","Saved cutoff 0.42"),("New assessment","Build eleven features","Fixed pollution index"),
-    ("Inference","Read positive score","Compare with cutoff"),("Interpretation","Synthetic target","No calibrated risk")])
 for name,label,width,icon in [
     ("next","Next.js",88,"M9 22V8L21 22V8"),("ts","TypeScript",117,"M8 9H22M15 9V22"),
     ("api","FastAPI",98,"M18 6L9 16H16L12 24L22 12H15Z"),
